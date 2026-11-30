@@ -35,6 +35,13 @@ Book rides and deliveries on the web with the same Sanga Ride account as the app
 - **Account:** activity with receipts, issue reports and lost items; wallet and top-up; emergency contacts; help; profile and saved places.
 - **Not yet:** a live map (needs a Maps JavaScript key and CSP update), favourite drivers (no API), prices before sign-in (the API's estimate needs a session).
 
+## Secure links (no account needed)
+
+- `/r/receipts/[token]`: a shared receipt (printable). `/t/[token]`: follow a shared trip; it says plainly whether the location is live or stale. `/sos/[token]`: an emergency contact follows an active SOS. `/track`: paste a tracking link or code.
+- Read through `src/app/api/public/[...path]`, which reaches only the API's public token routes (`/public/trips`, `/track/sos`, `/r/receipts`), GET only and rate-limited. Pages are noindex and read the token on the client, so nothing is prerendered or cached.
+- Rider web turns the API's share links (which point at the API and answer JSON) into these pages. The backend should generate them on the website's domain.
+- Waiting on the backend: the passenger's own link for a ride booked for them (Match Check and PIN from the link), the web safety handoff (SOS from the link), and delivery recipient tracking and verification.
+
 ## Sanga for Business portal (`/business/portal`)
 
 A web portal for business admins on the **live Sanga Ride API**. A business is a group with `kind: business` (`/groups`), the same model the rider app uses, so the portal and the app edit the same records.

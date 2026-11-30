@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Caveat, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -32,9 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <a href="#content" className="sr-only z-[100] rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
         <MarketProvider>
-          <MarketingChrome><SiteHeader /></MarketingChrome>
+          <Suspense><MarketingChrome><SiteHeader /></MarketingChrome></Suspense>
           <div id="content" tabIndex={-1} className="outline-none">{children}</div>
-          <MarketingChrome><SiteFooter /></MarketingChrome>
+          <Suspense><MarketingChrome><SiteFooter /></MarketingChrome></Suspense>
         </MarketProvider>
       </body>
     </html>

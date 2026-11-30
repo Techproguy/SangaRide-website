@@ -6,7 +6,7 @@ import { useState } from "react";
 import { normalisePhone } from "@/components/app-ui/SignInForm";
 import { Badge, Button, ComingSoon, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, useLoad, useToast } from "@/components/app-ui/ui";
 import { dateTime, label, money } from "@/lib/business-portal/format";
-import { amount, onTrip, rider, searching, type Ride } from "@/lib/rider-web/api";
+import { amount, onTrip, rider, searching, siteLink, type Ride } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { companyEmail, support as supportFacts } from "@/lib/platform";
 import { useRider } from "../RiderProvider";
@@ -73,7 +73,7 @@ function RideDetail({ id }: { id: string }) {
             {r.package?.recipient?.name && <><dt className="text-muted">Recipient</dt><dd>{r.package.recipient.name}</dd></>}
           </dl>
         </Panel>
-        <Panel title="Receipt" action={r.status === "completed" ? <Button small variant="secondary" onClick={async () => { try { const s = await rider.shareReceipt(id); const url = s.url ?? s.link; if (url) { await navigator.clipboard.writeText(url); toast("Receipt link copied"); } } catch (e) { toast((e as Error).message); } }}>Copy link</Button> : undefined}>
+        <Panel title="Receipt" action={r.status === "completed" ? <Button small variant="secondary" onClick={async () => { try { const s = await rider.shareReceipt(id); const url = s.url ?? s.link; if (url) { await navigator.clipboard.writeText(siteLink(url, "receipt")); toast("Receipt link copied"); } } catch (e) { toast((e as Error).message); } }}>Copy link</Button> : undefined}>
           {receipt.loading ? <Loading /> : receipt.data ? (
             <div className="space-y-2 text-sm">
               {(receipt.data.lines ?? []).map((l) => <div key={l.code + l.label} className="flex justify-between"><span className="text-muted">{l.label}</span><span>{money(amount(l.amount), market)}</span></div>)}

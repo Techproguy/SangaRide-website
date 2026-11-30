@@ -128,3 +128,13 @@ export const vehicleLine = (d?: Driver | null) => {
   const v = d?.vehicle;
   return [v?.colour, v?.make, v?.model].filter(Boolean).join(" ") || "Vehicle";
 };
+
+/**
+ * The API returns share links on its own domain, which answer JSON. Point people at the website's
+ * page for the same token instead (/t, /r/receipts), which renders it for anyone.
+ */
+export function siteLink(apiUrl: string, kind: "trip" | "receipt") {
+  const token = apiUrl.match(/([A-Za-z0-9_-]{8,128})(?:\.pdf)?\/?$/)?.[1];
+  if (!token || typeof window === "undefined") return apiUrl;
+  return `${window.location.origin}${kind === "trip" ? "/t/" : "/r/receipts/"}${token}`;
+}

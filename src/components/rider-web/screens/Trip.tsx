@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Dialog, Empty, ErrorNote, Field, Loading, Panel, inputClass, useToast } from "@/components/app-ui/ui";
 import { dateTime, label, money } from "@/lib/business-portal/format";
-import { amount, onTrip, rider, searching, vehicleLine, type Offer, type Payment, type Pin, type Ride } from "@/lib/rider-web/api";
+import { amount, onTrip, rider, searching, siteLink, vehicleLine, type Offer, type Payment, type Pin, type Ride } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { useRider } from "../RiderProvider";
 
@@ -360,7 +360,7 @@ function SafetyActions({ ride }: { ride: Ride }) {
   const center = useSafetyNumber();
   async function share() {
     try {
-      const { url } = await rider.share(ride.id);
+      const url = siteLink((await rider.share(ride.id)).url, "trip");
       if (navigator.share) await navigator.share({ title: "My Sanga Ride trip", url }).catch(() => null);
       else { await navigator.clipboard.writeText(url); toast("Trip link copied"); }
     } catch (e) { toast((e as Error).message); }
