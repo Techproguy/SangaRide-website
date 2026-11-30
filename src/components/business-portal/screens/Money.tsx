@@ -99,7 +99,7 @@ function TopUpScreen() {
 
   return (
     <>
-      <PageHeader title="Top up the company wallet" back={{ label: "Money", path: "money" }} />
+      <PageHeader title="Top up the company wallet" back={{ label: "Money", href: portalHref("money") }} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel title={topUp ? "Finish your top-up" : "Amount"}>
           {!topUp ? (
@@ -145,7 +145,7 @@ function safePaymentUrl(url?: string) {
 function Statements() {
   return (
     <>
-      <PageHeader title="Statements and invoices" back={{ label: "Money", path: "money" }} />
+      <PageHeader title="Statements and invoices" back={{ label: "Money", href: portalHref("money") }} />
       <div className="space-y-4">
         <ComingSoon title="Monthly statements" text="A monthly statement of every ride and top-up, as a document you can file. Until then, export rides and wallet transactions as CSV from Rides and Money." />
         <ComingSoon title="Tax invoices" text="Receipts with your company's legal name, tax ID and tax lines, including Nigerian e-invoicing, are planned. Today's receipts don't include company tax details." />

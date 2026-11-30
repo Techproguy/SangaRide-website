@@ -19,6 +19,7 @@ export const businessAllow: Record<string, RegExp[]> = {
     new RegExp(`^/rides/${id}/receipt$`),
     /^\/airports$/,
     /^\/places$/,
+    /^\/places\/recent$/,
     /^\/issues$/,
     /^\/issues\/categories$/,
     new RegExp(`^/issues/${id}$`),

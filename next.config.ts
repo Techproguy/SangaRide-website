@@ -7,7 +7,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Driver photos are signed URLs from the API's S3 storage.
+  "img-src 'self' data: blob: https://*.amazonaws.com",
   "font-src 'self'",
   "connect-src 'self'",
   "frame-ancestors 'none'",

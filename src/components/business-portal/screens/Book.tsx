@@ -1,8 +1,8 @@
 "use client";
 
-import { MapPin, Plane, Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { groups, misc, rides, type Place, type RideClass } from "@/lib/business-portal/api";
+import { PlacePicker, type Place } from "@/components/app-ui/PlacePicker";
+import { groups, rides, type RideClass } from "@/lib/business-portal/api";
 import { label, money } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Button, ComingSoon, ErrorNote, Field, Loading, PageHeader, Panel, inputClass, portalHref, useLoad } from "../ui";
@@ -84,7 +84,7 @@ export function BookRide() {
   if (done) {
     return (
       <>
-        <PageHeader title={done.approval ? "Waiting for approval" : when === "now" ? "Finding your driver" : "Ride scheduled"} back={{ label: "Rides", path: "rides" }} />
+        <PageHeader title={done.approval ? "Waiting for approval" : when === "now" ? "Finding your driver" : "Ride scheduled"} back={{ label: "Rides", href: portalHref("rides") }} />
         <Panel>
           <p className="text-sm text-muted">
             {done.approval ? "This ride is over your limit, so an admin needs to approve it." : when === "now" ? "We're matching a driver now. Open the Sanga Ride app to follow the ride, check your driver and share your Trip PIN." : "Your business ride is booked. You'll get your driver's details in the Sanga Ride app before pickup."}
@@ -100,7 +100,7 @@ export function BookRide() {
 
   return (
     <>
-      <PageHeader title="Book a ride" description="Book a business ride paid from the company wallet. The prices shown come from Sanga Ride and are confirmed when you book." back={{ label: "Rides", path: "rides" }} />
+      <PageHeader title="Book a ride" description="Book a business ride paid from the company wallet. The prices shown come from Sanga Ride and are confirmed when you book." back={{ label: "Rides", href: portalHref("rides") }} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Panel title="1. Who is riding?">
@@ -122,8 +122,8 @@ export function BookRide() {
             <>
               <Panel title="2. Where?">
                 <div className="space-y-4">
-                  <PlacePicker label="Pickup" value={pickup} onChange={setPickup} />
-                  <PlacePicker label="Drop-off" value={dropoff} onChange={setDropoff} />
+                  <PlacePicker label="Pickup" value={pickup} onChange={setPickup} market={market} proxyBase="/api/business/proxy" />
+                  <PlacePicker label="Drop-off" value={dropoff} onChange={setDropoff} market={market} proxyBase="/api/business/proxy" />
                 </div>
               </Panel>
               <Panel title="3. When?">
@@ -179,57 +179,3 @@ export function BookRide() {
 }
 
 const point = (p: Place) => ({ latitude: p.latitude, longitude: p.longitude, address: p.address, name: p.name });
-
-function PlacePicker({ label: title, value, onChange }: { label: string; value: Stop; onChange: (p: Stop) => void }) {
-  const { market } = usePortal();
-  const [q, setQ] = useState("");
-  const [results, setResults] = useState<Place[]>([]);
-  const [note, setNote] = useState<string | null>(null);
-  const airports = useLoad(() => misc.airports().catch(() => ({ airports: [] })), []);
-
-  const searching = q.trim().length >= 3;
-  useEffect(() => {
-    if (!searching) return;
-    const t = window.setTimeout(() => {
-      misc.searchPlaces(q, market).then((r) => { setResults(r.places); setNote(null); })
-        .catch((e: Error) => { setResults([]); setNote(e.message.includes("set up") ? "Address search isn't set up on this site yet. Pick an airport below, or book in the app." : e.message); });
-    }, 300);
-    return () => window.clearTimeout(t);
-  }, [q, market, searching]);
-
-  if (value) {
-    return (
-      <div className="flex items-start gap-3 rounded-xl border border-slate-200 p-3">
-        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-        <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-muted">{title}</p><p className="truncate text-sm font-semibold">{value.name}</p><p className="truncate text-xs text-muted">{value.address}</p></div>
-        <Button small variant="ghost" onClick={() => onChange(null)}>Change</Button>
-      </div>
-    );
-  }
-  const airportList = (airports.data?.airports ?? []).filter((a) => ["LOS", "ABV", "IBA"].includes(a.iata));
-  return (
-    <div>
-      <Field label={title}>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search an address or place" className={`${inputClass} pl-9`} />
-        </div>
-      </Field>
-      {searching && results.length > 0 && (
-        <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
-          {results.map((p) => <li key={p.id}><button type="button" onClick={() => onChange(p)} className="block min-h-11 w-full px-3 py-2 text-left hover:bg-surface"><span className="block text-sm font-semibold">{p.name}</span><span className="block text-xs text-muted">{p.address}</span></button></li>)}
-        </ul>
-      )}
-      {searching && note && <p className="mt-2 text-xs text-muted">{note}</p>}
-      {airportList.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {airportList.map((a) => (
-            <button key={a.id} type="button" onClick={() => onChange({ id: a.id, name: `${a.name} (${a.iata})`, address: a.city, latitude: a.coordinates.lat, longitude: a.coordinates.lng })} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-xs font-semibold hover:border-brand-400">
-              <Plane className="h-3.5 w-3.5" />{a.iata}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}

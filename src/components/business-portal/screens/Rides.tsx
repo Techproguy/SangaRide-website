@@ -111,7 +111,7 @@ function RideDetail({ rideId, row, market }: { rideId: string; row: GroupRide | 
   const receipt = useLoad(() => ridesApi.receipt(rideId), [rideId]);
   return (
     <>
-      <PageHeader title={row?.ref ?? "Ride"} description={row ? `${row.memberName ?? row.member?.name ?? ""} · ${dateTime(row.createdAt, market)}` : undefined} back={{ label: "Rides", path: "rides" }} />
+      <PageHeader title={row?.ref ?? "Ride"} description={row ? `${row.memberName ?? row.member?.name ?? ""} · ${dateTime(row.createdAt, market)}` : undefined} back={{ label: "Rides", href: portalHref("rides") }} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel title="Trip">
           {row ? (

@@ -232,7 +232,7 @@ function MemberDetail({ member }: { member: Member }) {
 
   return (
     <>
-      <PageHeader title={memberName(member)} description={member.user?.phone ?? undefined} back={{ label: "People", path: "people" }} />
+      <PageHeader title={memberName(member)} description={member.user?.phone ?? undefined} back={{ label: "People", href: portalHref("people") }} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <Panel title="What they can do">

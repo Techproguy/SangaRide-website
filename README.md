@@ -25,6 +25,16 @@ npm run test:preview   # fleet portal preview rules
 | Country choice (Nigeria / United States), shared and remembered | `src/components/Market.tsx` |
 | Unknown help and portal addresses answer 404 | `src/proxy.ts` |
 
+## Rider web booking (`/book`)
+
+Book rides and deliveries on the web with the same Sanga Ride account as the app, on the **live API** through `src/app/api/rider/proxy/[...path]` (allowlist in `src/lib/rider-web/server.ts`).
+
+- **Book:** pickup, stops, drop-off (saved places, recent trips, airports; address search with `GOOGLE_MAPS_API_KEY`), now or scheduled, for yourself or someone else (their phone is verified with a code and they get a secure trip link), a live price for every ride class with the server's fare breakdown, wallet or cash.
+- **Trip:** finding drivers, choosing an offer and confirming within the hold window, driver on the way, **Match Check before the Trip PIN**, on trip, payment, receipt and rating. Share the trip and SOS (alerts emergency contacts and the safety team).
+- **Deliver:** package, recipient, a price per delivery option, then tracking on the trip screen.
+- **Account:** activity with receipts, issue reports and lost items; wallet and top-up; emergency contacts; help; profile and saved places.
+- **Not yet:** a live map (needs a Maps JavaScript key and CSP update), favourite drivers (no API), prices before sign-in (the API's estimate needs a session).
+
 ## Sanga for Business portal (`/business/portal`)
 
 A web portal for business admins on the **live Sanga Ride API**. A business is a group with `kind: business` (`/groups`), the same model the rider app uses, so the portal and the app edit the same records.
