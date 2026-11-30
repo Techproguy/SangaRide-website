@@ -12,25 +12,28 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+// Decorative script used for one line on /about: don't preload it on every page.
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
   weight: ["500", "600"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
   title: { default: "Sanga Ride — Wherever life takes you, move with Sanga", template: "%s — Sanga Ride" },
   description:
-    "Book rides across your city, to the airport and between cities, and send packages, with Sanga Ride in Nigeria and the United States.",
+    "Book rides across your city, to the airport and between cities, and send packages, with Sanga Ride, launching in Lagos, Abuja and Ibadan.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${jakarta.variable} ${caveat.variable}`}>
       <body>
+        <a href="#content" className="sr-only z-[100] rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
         <MarketProvider>
           <MarketingChrome><SiteHeader /></MarketingChrome>
-          {children}
+          <div id="content" tabIndex={-1} className="outline-none">{children}</div>
           <MarketingChrome><SiteFooter /></MarketingChrome>
         </MarketProvider>
       </body>

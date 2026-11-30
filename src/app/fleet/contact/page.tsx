@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import { NotOpenYet } from "@/components/NotOpenYet";
+import { companyEmail } from "@/lib/platform";
 
 export const metadata: Metadata = {
-  title: "Contact Partnerships",
-  description: "Talk to the Sanga Fleet partnerships team.",
-  robots: { index: false },
+  title: "Become a Fleet Partner",
+  description: "Talk to the Sanga Ride fleet partnerships team.",
 };
 
-// Placeholder for the partnerships lead form, which owns validation, consent and confirmation.
+// Enquiries go to a monitored mailbox until an enquiry form with a CRM behind it exists.
 export default function FleetContactPage() {
   return (
     <NotOpenYet
-      title="Partnership enquiries are opening soon."
-      primary={{ label: "Explore the platform", href: "/fleet#platform" }}
+      title="Become a fleet partner."
+      primary={{ label: `Email ${companyEmail}`, href: `mailto:${companyEmail}?subject=${encodeURIComponent("Fleet partnership enquiry")}` }}
       back={{ label: "Back to Fleet", href: "/fleet" }}
     >
-      We&apos;re connecting our partnerships enquiry form. Until then, nothing you enter here would reach our team, so
-      we&apos;ve left the form off.
+      Tell us how many vehicles and drivers you manage and which city you operate in. The fleet portal opens to partners once their fleet is approved.
     </NotOpenYet>
   );
 }

@@ -29,8 +29,9 @@ npm run test:preview   # fleet portal preview rules
 
 A web portal for business admins on the **live Sanga Ride API**. A business is a group with `kind: business` (`/groups`), the same model the rider app uses, so the portal and the app edit the same records.
 
-- **Sign-in:** phone + one-time code (same account as the rider app). Tokens are kept in two httpOnly cookies scoped to `/api/business` and never reach the browser.
+- **Sign-in:** phone + one-time code (same account as the rider app), shared with rider web booking: `src/app/api/auth/*` and `src/lib/web-session/server.ts`. Tokens are kept in two httpOnly, SameSite=Strict cookies scoped to `/api` and never reach the browser. Sessions are renewed only in `/api/auth/session`; the browser renews once and retries, so parallel calls never race.
 - **API access:** every call goes through `src/app/api/business/proxy/[...path]`, which only forwards an allowlist of routes and methods (`src/lib/business-portal/server.ts`). This also avoids the API's CORS list, which doesn't include the website.
+- **Protection:** state-changing requests must be same-origin JSON; code requests are limited per visitor (5 per 10 min) and per phone (3 per 10 min); address search requires a session the API confirms. The limits are per server instance; for a hard global limit add a shared store (e.g. Vercel KV/Upstash). Site-wide security headers are set in `next.config.ts`.
 - **Live today:** create a business, overview, people (invite by phone or CSV, roles, permissions, monthly limits, over-limit action, remove), approvals, company wallet (top-up, transactions), business ride history with filters, ride receipts, booking a business ride for yourself, CSV exports, support reports.
 - **Shown as "Coming soon"** (the API doesn't serve them yet): company-paid rides for guests or other members, per-person ride rules, purpose list and cost centres, statements and tax invoices, business verification, audit log, business notifications.
 

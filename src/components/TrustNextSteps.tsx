@@ -36,6 +36,7 @@ export function TrustNextSteps() {
             <div className="relative mx-3 mb-3 min-h-[300px] flex-1 overflow-hidden rounded-[1.6rem] bg-navy-900" aria-hidden="true">
               <Image src="/images/phone-hand.webp" alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-[center_40%]" />
               <span className="absolute inset-0 bg-gradient-to-t from-navy-950/50 to-transparent" />
+              <span className="absolute top-5 left-5 rounded-full bg-navy-950/70 px-2.5 py-1 text-[0.65rem] font-semibold text-white">Illustration</span>
               <span className="absolute top-5 right-5 flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 shadow-lg">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                   <Phone className="h-4 w-4" />
@@ -80,6 +81,7 @@ export function TrustNextSteps() {
             <div className="relative mt-auto flex items-end justify-between gap-6 px-7 pb-3 sm:px-10">
               <PhoneMockups />
             </div>
+            <p className="px-7 pb-5 text-[0.7rem] text-muted sm:px-10">Illustrative app screens. Prices, times and drivers are examples; the app shows the real price before you book.</p>
           </div>
         </div>
 

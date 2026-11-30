@@ -62,7 +62,7 @@ function SectionHeader({ id, title, text, action }: { id: string; title: string;
 export function HelpHero() {
   const actions = [
     { title: "Track a report", text: "Follow up in the app, under My reports.", href: helpRequestsPath, icon: ClipboardCheck },
-    { title: "Contact support", text: "Chat, call or email our team, 24/7.", href: helpContactPath, icon: Headset },
+    { title: "Contact support", text: "Chat or email our team, 24/7.", href: helpContactPath, icon: Headset },
   ];
 
   return (
@@ -251,7 +251,7 @@ export function GuidedHelpAndRequests() {
 export function MoreHelp() {
   const options = [
     { title: "Help articles", text: "Search our knowledge base.", href: "/help/articles", icon: BookOpen, safety: false },
-    { title: "Contact support", text: "Chat, call or email our team, 24/7.", href: helpContactPath, icon: Headset, safety: false },
+    { title: "Contact support", text: "Chat or email our team, 24/7.", href: helpContactPath, icon: Headset, safety: false },
     { title: "Safety help", text: "For urgent safety concerns.", href: helpSafetyPath, icon: ShieldAlert, safety: true },
     { title: "App support", text: "Getting and using the apps.", href: "/help/app", icon: Smartphone, safety: false },
   ];

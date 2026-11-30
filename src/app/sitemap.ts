@@ -8,7 +8,7 @@ const pages = [
   "", "/ride", "/airport", "/intercity", "/hourly", "/deliveries", "/cities", "/drive", "/drive/apply",
   "/business", "/fleet", "/safety", "/about", "/contact", "/accessibility", "/sign-in",
   "/help", "/help/articles", "/help/contact", "/help/requests", "/help/app",
-  "/legal/terms", "/legal/privacy", "/legal/cookies", "/legal/driver-agreement", "/legal/community-guidelines",
+  "/legal/terms", "/legal/privacy", "/legal/website-privacy", "/legal/cookies", "/legal/driver-agreement", "/legal/community-guidelines",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

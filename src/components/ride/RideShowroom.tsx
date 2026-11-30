@@ -10,7 +10,7 @@ const highlightIcons = [Tag, Sparkles, UserCheck, MapPin];
 const trust = [
   { icon: ShieldCheck, label: "Reliable rides" },
   { icon: UserCheck, label: "Verified drivers" },
-  { icon: MapPin, label: "Select cities in Nigeria and the US" },
+  { icon: MapPin, label: "Launching in Lagos, Abuja and Ibadan" },
 ];
 
 export function RideShowroom({

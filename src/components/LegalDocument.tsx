@@ -5,6 +5,7 @@ import { TextHero } from "./ContentPage";
 export const legalDocs = [
   { href: "/legal/terms", label: "Terms of service" },
   { href: "/legal/privacy", label: "Privacy policy" },
+  { href: "/legal/website-privacy", label: "Website & Business privacy" },
   { href: "/legal/cookies", label: "Cookies policy" },
   { href: "/legal/driver-agreement", label: "Driver agreement" },
   { href: "/legal/community-guidelines", label: "Community guidelines" },
@@ -43,6 +44,9 @@ export function SyncedLegalDocument({ record, current }: { record: { title: stri
   const title = record.title.replace(/^Sanga Ride /, "").replace(/^./, (c) => c.toUpperCase());
   return (
     <LegalDocument title={title} updated={record.updated} current={current}>
+      {current === "/legal/privacy" && (
+        <p className="rounded-xl bg-surface p-4 text-sm">Using the website or Sanga for Business? Also read the <Link href="/legal/website-privacy">website and Sanga for Business privacy notice</Link>.</p>
+      )}
       <div dangerouslySetInnerHTML={{ __html: record.html }} />
     </LegalDocument>
   );

@@ -4,7 +4,9 @@
 import type { CountryCode } from "./content";
 
 /** Fleet portal entry and partnerships enquiry; live services remain unconnected. */
-export const fleetApplyPath = "/fleet/portal/login";
+// The fleet portal is a preview on sample data until a fleet-owner API exists, so partner CTAs go to
+// the partnerships contact page rather than its demo login.
+export const fleetApplyPath = "/fleet/contact";
 export const fleetContactPath = "/fleet/contact";
 
 export type SettlementExample = {

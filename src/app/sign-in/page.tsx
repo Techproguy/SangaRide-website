@@ -39,10 +39,11 @@ export default function SignInPage() {
         <div className="rounded-2xl border border-slate-200 p-6">
           <Truck className="h-6 w-6 text-brand-600" />
           <h2 className="mt-3 text-lg font-bold">Fleet partners</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">Manage your vehicles, drivers and settlements in the fleet portal.</p>
-          <Link href="/fleet/portal/login" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-700">
-            Fleet portal
-          </Link>
+          <p className="mt-2 text-sm leading-relaxed text-muted">The fleet portal opens to approved fleet partners. Until then you can explore a preview on sample data.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href="/fleet/contact" className="inline-flex h-11 items-center rounded-full bg-brand-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-700">Become a partner</Link>
+            <Link href="/fleet/portal/login" className="inline-flex h-11 items-center rounded-full border border-slate-200 px-5 text-sm font-semibold transition hover:border-ink">Preview (demo)</Link>
+          </div>
         </div>
       </div>
     </main>

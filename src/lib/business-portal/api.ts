@@ -76,24 +76,43 @@ export class ApiError extends Error {
 
 const friendly: Record<string, string> = {
   signed_out: "Your session ended. Sign in again.",
+  session_expired: "Your session ended. Sign in again.",
+  service_unavailable: "Sanga Ride is temporarily unavailable. Try again in a moment.",
+  too_many_requests: "Too many attempts. Wait a few minutes and try again.",
   not_allowed: "You don't have permission to do that.",
   no_wallet_access: "You don't have access to the company wallet.",
 };
 
-async function request<T>(url: string, init?: RequestInit & { idempotent?: boolean }): Promise<T> {
+async function send(url: string, init?: RequestInit & { idempotent?: boolean }, key?: string) {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (init?.body) headers["Content-Type"] = "application/json";
-  if (init?.idempotent) headers["Idempotency-Key"] = crypto.randomUUID();
-  let res: Response;
+  if (key) headers["Idempotency-Key"] = key;
   try {
-    res = await fetch(url, { ...init, headers: { ...headers, ...(init?.headers as Record<string, string>) }, cache: "no-store" });
+    return await fetch(url, { ...init, headers: { ...headers, ...(init?.headers as Record<string, string>) }, cache: "no-store" });
   } catch {
     throw new ApiError(0, "offline", "We couldn't reach Sanga Ride. Check your connection and try again.");
+  }
+}
+
+// One renewal at a time for the whole page: parallel calls that find the session expired wait for
+// the same /api/auth/session request, then retry once.
+let renewing: Promise<boolean> | null = null;
+export function renewSession() {
+  renewing ??= fetch("/api/auth/session", { cache: "no-store" }).then((r) => r.ok).catch(() => false).finally(() => { renewing = null; });
+  return renewing;
+}
+
+async function request<T>(url: string, init?: RequestInit & { idempotent?: boolean }): Promise<T> {
+  const key = init?.idempotent ? crypto.randomUUID() : undefined;
+  let res = await send(url, init, key);
+  if (res.status === 401 && url.includes("/proxy/")) {
+    const peek = await res.clone().json().catch(() => null);
+    if (peek?.code === "session_expired" && (await renewSession())) res = await send(url, init, key);
   }
   const json = await res.json().catch(() => null);
   if (!res.ok || json?.success === false) {
     const code = json?.code ?? `http_${res.status}`;
-    throw new ApiError(res.status, code, friendly[code] ?? json?.message ?? "Something went wrong. Try again.");
+    throw new ApiError(res.status, code === "session_expired" ? "signed_out" : code, friendly[code] ?? json?.message ?? "Something went wrong. Try again.");
   }
   return (json?.data ?? json) as T;
 }
@@ -102,10 +121,10 @@ const api = <T>(path: string, init?: RequestInit & { idempotent?: boolean }) => 
 const body = (data: unknown) => JSON.stringify(data);
 
 export const auth = {
-  session: () => request<Me>("/api/business/session"),
-  requestCode: (phone: string) => request<unknown>("/api/business/auth/request", { method: "POST", body: body({ phone }) }),
-  verify: (phone: string, code: string) => request<{ user: Me }>("/api/business/auth/verify", { method: "POST", body: body({ phone, code }) }),
-  logout: () => request<unknown>("/api/business/auth/logout", { method: "POST" }),
+  session: () => request<Me>("/api/auth/session"),
+  requestCode: (phone: string) => request<unknown>("/api/auth/request", { method: "POST", body: body({ phone }) }),
+  verify: (phone: string, code: string) => request<{ user: Me }>("/api/auth/verify", { method: "POST", body: body({ phone, code }) }),
+  logout: () => request<unknown>("/api/auth/logout", { method: "POST" }),
 };
 
 export const groups = {
@@ -146,7 +165,7 @@ export const rides = {
 export const misc = {
   airports: () => api<{ airports: { id: string; iata: string; name: string; city: string; coordinates: { lat: number; lng: number }; terminals: { id: string; name: string }[] }[] }>("/airports"),
   savedPlaces: () => api<unknown>("/places"),
-  searchPlaces: (q: string, region: string) => request<{ places: Place[] }>(`/api/business/places?q=${encodeURIComponent(q)}&region=${region}`),
+  searchPlaces: (q: string, region: string) => request<{ places: Place[] }>(`/api/places?q=${encodeURIComponent(q)}&region=${region}`),
   issues: () => api<unknown>("/issues"),
   issueCategories: () => api<{ code: string; title: string; subtitle: string }[]>("/issues/categories"),
   createIssue: (category: string) => api<unknown>("/issues", { method: "POST", idempotent: true, body: body({ category }) }),

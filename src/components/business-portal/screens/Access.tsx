@@ -11,14 +11,14 @@ import { Button, ErrorNote, Field, inputClass, portalHref } from "../ui";
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-navy-950 to-navy-900 px-4 py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-navy-950 to-navy-900 px-4 py-10">
       <div className="mb-8 flex items-center gap-2">
         <Logo inverted />
         <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold tracking-wide text-white/80 uppercase">Business</span>
       </div>
       <div className="w-full max-w-md rounded-[1.75rem] bg-white p-6 shadow-panel sm:p-8">{children}</div>
       <p className="mt-6 max-w-md text-center text-xs text-white/60">Sanga for Business uses the same phone number and account as the {brand.riderApp} app.</p>
-    </div>
+    </main>
   );
 }
 

@@ -67,6 +67,11 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         setStatus("signed_out");
         return;
       }
+      if (e instanceof ApiError && e.status === 403) {
+        setError("This account can't use Sanga for Business. Sign in with the phone number you use in the Sanga Ride rider app.");
+        setStatus("error");
+        return;
+      }
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setStatus("error");
     }
@@ -91,6 +96,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     refresh: () => load(selected),
     signOut: async () => {
       await auth.logout().catch(() => null);
+      try { window.localStorage.removeItem(storageKey); } catch {}
       setStatus("signed_out");
       router.push(portalHref("sign-in"));
     },

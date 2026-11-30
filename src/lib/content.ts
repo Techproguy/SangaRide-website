@@ -125,6 +125,7 @@ export const footerGroups = [
       { label: "Safety", href: "/safety" },
       { label: "Terms", href: "/legal/terms" },
       { label: "Privacy", href: "/legal/privacy" },
+      { label: "Website privacy", href: "/legal/website-privacy" },
       { label: "Cookies", href: "/legal/cookies" },
       { label: "Driver agreement", href: "/legal/driver-agreement" },
       { label: "Community guidelines", href: "/legal/community-guidelines" },

@@ -106,14 +106,12 @@ function Breakdown({ market, example }: { market: CountryCode; example: Settleme
 
       <dl className="mt-6 space-y-3" aria-live="polite">
         {lines.map((l) => (
-          <div key={l.label}>
-            <div className="flex justify-between gap-4 text-[0.82rem]">
-              <dt className="text-muted">{l.label}</dt>
-              <dd className="font-bold tabular-nums">{money(l.value)}</dd>
-            </div>
-            <span className="mt-1 block h-2 rounded-full bg-surface" aria-hidden="true">
+          <div key={l.label} className="grid grid-cols-[1fr_auto] gap-x-4 text-[0.82rem]">
+            <dt className="text-muted">{l.label}</dt>
+            <dd className="font-bold tabular-nums">{money(l.value)}</dd>
+            <dd className="col-span-2 mt-1 block h-2 rounded-full bg-surface" aria-hidden="true">
               <span className={`block h-full rounded-full ${l.bar}`} style={{ width: l.width }} />
-            </span>
+            </dd>
           </div>
         ))}
       </dl>

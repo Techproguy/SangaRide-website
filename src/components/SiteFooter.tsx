@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { footerGroups } from "@/lib/content";
 import { CountrySwitcher } from "./CountrySwitcher";
 import { InstagramIcon, LinkedInIcon, Logo, XIcon, YouTubeIcon } from "./icons";
-import { NewsletterForm } from "./NewsletterForm";
+import { StoreBadges } from "./StoreBadges";
 
 // Add each verified profile URL here; an entry without one isn't shown, so nothing links to "#".
 const socials: { label: string; icon: typeof XIcon; href: string | null }[] = [
@@ -71,7 +71,12 @@ export function SiteFooter() {
         </nav>
 
         <div className="order-2 rounded-2xl border border-white/10 bg-white/[0.04] p-5 lg:order-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:justify-self-end">
-          <NewsletterForm />
+          {/* Replaces the newsletter form until sign-ups have somewhere to go. */}
+          <p className="text-sm font-bold">Get the Sanga Ride app</p>
+          <p className="mt-1 text-[0.8rem] text-white/60">Book rides and deliveries, and track every trip.</p>
+          <StoreBadges tone="light" className="mt-4" />
+          <p className="mt-5 text-sm font-bold">Drive with Sanga</p>
+          <StoreBadges app="driver" tone="light" className="mt-3" />
         </div>
       </div>
 

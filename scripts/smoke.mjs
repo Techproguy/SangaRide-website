@@ -42,7 +42,7 @@ try {
     const response = await fetch(`${base}${route}`, { redirect: "manual", signal: AbortSignal.timeout(15000) });
     if (route === "/fleet/apply") {
       assert.equal(response.status, 307, "Legacy fleet application must redirect");
-      assert.equal(response.headers.get("location"), "/fleet/portal/login");
+      assert.equal(response.headers.get("location"), "/fleet/contact");
     } else {
       assert.equal(response.status, 200, `Route failed: ${route}`);
       const html = await response.text();
@@ -52,7 +52,7 @@ try {
           assert(routes.includes(match[1]), `Broken portal link on ${route}: ${match[1]}`);
         }
       }
-      if (route === "/fleet") assert(html.includes("/fleet/portal/login"), "Fleet CTA must link to portal login");
+      if (route === "/fleet") assert(html.includes("/fleet/contact"), "Fleet CTA must link to the partnerships contact page");
       if (route === "/fleet/portal/login") assert(html.includes("Explore the fleet portal"), "Login must expose the explicit preview entry");
       if (route === "/fleet/portal/settings/services") {
         assert(html.includes("Service Types &amp; Eligibility"), "Service eligibility screen must replace fare editing");

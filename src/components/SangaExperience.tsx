@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const pillars = [
-  { icon: Globe2, title: "Built for real life", text: "From daily commutes to big moments, in Nigeria, the US and beyond." },
+  { icon: Globe2, title: "Built for real life", text: "From daily commutes to big moments. Built for Nigeria and the United States." },
   { icon: Zap, title: "Technology with purpose", text: "Smart tools, clear processes and human support." },
   { icon: Users, title: "People at the center", text: "Riders, drivers, businesses and communities — all move forward together." },
 ];

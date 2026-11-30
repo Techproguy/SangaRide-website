@@ -79,19 +79,21 @@ function TopUpScreen() {
   const [error, setError] = useState<string | null>(null);
   const [topUp, setTopUp] = useState<TopUp | null>(null);
   const value = Number(amount);
-  const min = 100;
+  const min = market === "US" ? 5 : 100;
 
   // Follow a started top-up until it settles.
+  // Checks for up to 30 minutes, slowing down over time, then stops and asks to check later.
+  const [checks, setChecks] = useState(0);
   useEffect(() => {
-    if (!topUp || !["pending", "processing", "awaiting_transfer", "requires_action"].includes(topUp.status)) return;
-    const t = window.setInterval(() => {
+    if (!topUp || !["pending", "processing", "awaiting_transfer", "requires_action"].includes(topUp.status) || checks >= 60) return;
+    const t = window.setTimeout(() => {
       groups.topUpStatus(business.id, topUp.id).then((next) => {
         setTopUp(next);
         if (next.status === "succeeded" || next.status === "successful" || next.status === "completed") toast("Money added to the company wallet");
-      }).catch(() => null);
-    }, 5000);
-    return () => window.clearInterval(t);
-  }, [topUp, business.id, toast]);
+      }).catch(() => null).finally(() => setChecks((c) => c + 1));
+    }, Math.min(5000 + checks * 1000, 30_000));
+    return () => window.clearTimeout(t);
+  }, [topUp, business.id, toast, checks]);
 
   if (!canManage(business)) return <Empty title="Only admins can top up the wallet" />;
 
@@ -122,8 +124,8 @@ function TopUpScreen() {
               {topUp.reference && <p>Reference: <strong>{topUp.reference}</strong></p>}
               {topUp.instructions && <p className="rounded-xl bg-surface p-3">{topUp.instructions}</p>}
               {topUp.action?.message && <p className="text-muted">{topUp.action.message}</p>}
-              {topUp.authorizationUrl && <Button href={topUp.authorizationUrl}><ExternalLink className="h-4 w-4" />Continue to payment</Button>}
-              <p className="text-xs text-muted">We check every few seconds and update the balance as soon as the money lands. Bank transfers can take a few minutes.</p>
+              {safePaymentUrl(topUp.authorizationUrl) && <Button href={safePaymentUrl(topUp.authorizationUrl)!}><ExternalLink className="h-4 w-4" />Continue to payment</Button>}
+              <p className="text-xs text-muted">{checks >= 60 ? "Still waiting. Check Money later; the balance updates as soon as the money lands." : "We check every few seconds and update the balance as soon as the money lands. Bank transfers can take a few minutes."}</p>
               <Button variant="secondary" href={portalHref("money")}>Back to Money</Button>
             </div>
           )}
@@ -132,6 +134,12 @@ function TopUpScreen() {
       </div>
     </>
   );
+}
+
+/** Only follow payment links that are https; anything else from the API is ignored. */
+function safePaymentUrl(url?: string) {
+  if (!url) return null;
+  try { return new URL(url).protocol === "https:" ? url : null; } catch { return null; }
 }
 
 function Statements() {

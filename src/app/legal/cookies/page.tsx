@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 // Written for what this website does today: no analytics or advertising, one preference in local
-// storage, and two essential session cookies set only when someone signs in to Sanga for Business. If analytics, ads, chat widgets or embeds are ever added, update this page first
+// storage (plus the selected business in Sanga for Business), and two essential session cookies set only when someone signs in on the website. If analytics, ads, chat widgets or embeds are ever added, update this page first
 // and add a consent choice where the law requires one.
 export default function CookiesPage() {
   return (
@@ -21,9 +21,9 @@ export default function CookiesPage() {
 
       <h2>The short version</h2>
       <ul>
-        <li>The public pages of this site do not set cookies. If you sign in to Sanga for Business, we set two essential cookies to keep you signed in.</li>
+        <li>The public pages of this site do not set cookies. If you sign in on the website (to book rides or to Sanga for Business), we set two essential cookies to keep you signed in.</li>
         <li>We do not use analytics, advertising or tracking tools on this site, and we do not sell or share your browsing data.</li>
-        <li>We remember one preference on your device: the country you choose, so the site shows the right information.</li>
+        <li>We remember your country choice on your device so the site shows the right information, and, in Sanga for Business, which business you last opened.</li>
       </ul>
 
       <h2>What cookies and local storage are</h2>
@@ -50,9 +50,15 @@ export default function CookiesPage() {
             <td>Remembers whether you chose Nigeria or the United States, so prices, requirements and guidance match your country.</td>
             <td>Until you clear it or choose another country</td>
           </tr>
+          <tr>
+            <td><code>sanga-business-selected</code></td>
+            <td>Local storage (preference)</td>
+            <td>Remembers which business you last opened in Sanga for Business, if you belong to more than one.</td>
+            <td>Until you sign out or clear it</td>
+          </tr>
         </tbody>
       </table>
-      <h3>When you sign in to Sanga for Business</h3>
+      <h3>When you sign in on the website</h3>
       <table>
         <thead>
           <tr>
@@ -64,13 +70,13 @@ export default function CookiesPage() {
         </thead>
         <tbody>
           <tr>
-            <td><code>sr_biz_at</code></td>
+            <td><code>sr_at</code></td>
             <td>Cookie (strictly necessary)</td>
-            <td>Keeps you signed in to Sanga for Business. It can&apos;t be read by scripts on the page and is only sent to the portal&apos;s own server routes.</td>
+            <td>Keeps you signed in. It can&apos;t be read by scripts on the page and is only sent to this site&apos;s own server routes.</td>
             <td>Up to the length of your session (minutes)</td>
           </tr>
           <tr>
-            <td><code>sr_biz_rt</code></td>
+            <td><code>sr_rt</code></td>
             <td>Cookie (strictly necessary)</td>
             <td>Renews your session so you don&apos;t have to sign in again every few minutes. Removed when you sign out.</td>
             <td>Up to 30 days, or until you sign out</td>
@@ -102,7 +108,7 @@ export default function CookiesPage() {
       <h2>Your choices</h2>
       <p>
         You can clear the stored preference at any time by clearing this site&apos;s data in your browser settings, or
-        block site storage altogether. Blocking cookies stops you signing in to Sanga for Business but doesn&apos;t affect
+        block site storage altogether. Blocking cookies stops you signing in on the website but doesn&apos;t affect
         the rest of the site. Because we use no analytics or advertising, there is nothing to opt out of.
       </p>
       <p>

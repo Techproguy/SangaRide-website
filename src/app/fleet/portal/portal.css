@@ -56,13 +56,13 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.35;
-  color: #777;
+  color: #6b6b6b;
 }
 .fp input,
 .fp select,
 .fp textarea {
   color: #222;
-  accent-color: #1c74fe;
+  accent-color: #1a66e0;
 }
 .fp
   input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"])),
@@ -157,7 +157,7 @@
   background: #ffffff12;
 }
 .fp-nav-item.active {
-  background: #1c74fe;
+  background: #1a66e0;
 }
 .fp-subnav {
   display: grid;
@@ -196,7 +196,7 @@
   width: 45px;
   height: 45px;
   border-radius: 50%;
-  background: #1c74fe;
+  background: #1a66e0;
   color: #fff;
   font-size: 19px;
 }
@@ -350,7 +350,7 @@
   background: #fff;
 }
 .fp-date svg {
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp .fp-date input {
   padding: 10px 0;
@@ -401,8 +401,8 @@
   justify-content: center;
   gap: 8px;
   min-height: 45px;
-  background: #1c74fe;
-  border: 1px solid #1c74fe;
+  background: #1a66e0;
+  border: 1px solid #1a66e0;
   border-radius: 10px;
   color: #fff;
   font-weight: 500;
@@ -854,9 +854,9 @@
   background: #fff;
 }
 .fp-pagination button.active {
-  background: #1c74fe;
+  background: #1a66e0;
   color: #fff;
-  border-color: #1c74fe;
+  border-color: #1a66e0;
 }
 .fp-pagination select {
   min-height: 32px !important;
@@ -928,7 +928,7 @@
   flex: 1;
   padding: 0 22px;
   min-height: 59px;
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp .fp-search input {
   border: 0;
@@ -952,7 +952,7 @@
 }
 .fp-row-menu {
   position: relative;
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp-row-menu summary {
   display: flex;
@@ -984,7 +984,7 @@
 }
 .fp-empty {
   padding: 30px;
-  color: #777;
+  color: #6b6b6b;
 }
 .fp-tabs {
   display: flex;
@@ -1005,7 +1005,7 @@
   display: flex;
   align-items: center;
   padding: 10px 20px;
-  color: #777;
+  color: #6b6b6b;
   font-size: 17px;
   white-space: nowrap;
 }
@@ -1027,7 +1027,7 @@
   display: inline-block;
   padding: 5px 12px;
   background: #deebff;
-  color: #1c74fe;
+  color: #1a66e0;
   border-radius: 6px;
   font-size: 14px;
   line-height: 1.3;
@@ -1092,7 +1092,7 @@
   align-items: baseline;
 }
 .fp-keyvalues dt {
-  color: #777;
+  color: #6b6b6b;
 }
 .fp-keyvalues dd {
   margin: 0;
@@ -1190,7 +1190,7 @@
   gap: 9px;
   flex: 1;
   font-size: 15px;
-  color: #777;
+  color: #6b6b6b;
   text-align: center;
 }
 .fp-steps li:not(:last-child):after {
@@ -1203,7 +1203,7 @@
   top: 22px;
 }
 .fp-steps li.active:after {
-  background: #1c74fe;
+  background: #1a66e0;
 }
 .fp-steps li > span {
   display: flex;
@@ -1219,7 +1219,7 @@
   z-index: 1;
 }
 .fp-steps li.active > span {
-  background: #1c74fe;
+  background: #1a66e0;
 }
 .fp-profile-header {
   display: flex;
@@ -1243,7 +1243,7 @@
   margin-top: 15px !important;
 }
 .fp-contact svg {
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp-document {
   display: flex;
@@ -1253,7 +1253,7 @@
 }
 .fp-document svg,
 .fp-document > img {
-  color: #1c74fe;
+  color: #1a66e0;
   object-fit: contain;
 }
 .fp-document small {
@@ -1283,11 +1283,11 @@
   width: 64px;
   height: 64px;
   object-fit: cover;
-  border: 1px solid #1c74fe;
+  border: 1px solid #1a66e0;
   border-radius: 5px;
 }
 .fp-big-blue {
-  color: #1c74fe;
+  color: #1a66e0;
   font-size: 42px;
   font-weight: 600;
   letter-spacing: -0.05em;
@@ -1324,7 +1324,7 @@
   font-size: 18px;
 }
 .fp-timeline li.active > span {
-  background: #1c74fe;
+  background: #1a66e0;
 }
 .fp-timeline li:not(:last-child):after {
   content: "";
@@ -1335,7 +1335,7 @@
   border-left: 2px solid #ddd;
 }
 .fp-timeline li.active:after {
-  border-color: #1c74fe;
+  border-color: #1a66e0;
 }
 .fp-timeline strong {
   font-weight: 400;
@@ -1367,7 +1367,7 @@
   align-items: center;
   justify-content: center;
   background: #fff;
-  color: #1c74fe;
+  color: #1a66e0;
   box-shadow: 0 5px 10px #0002;
   width: 60px;
   height: 65px;
@@ -1422,7 +1422,7 @@
   gap: 10px;
 }
 .fp-map-tooltip a {
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp-map-tooltip button {
   position: absolute;
@@ -1539,7 +1539,7 @@
 }
 .fp-report-types > button.active {
   background: #f2f8ff;
-  border-color: #1c74fe;
+  border-color: #1a66e0;
 }
 .fp-report-types strong {
   font-size: 17px;
@@ -1550,7 +1550,7 @@
   color: #000d38;
 }
 .fp-report-icon {
-  color: #1c74fe;
+  color: #1a66e0;
   background: #e1edff;
   display: flex;
   align-items: center;
@@ -1592,10 +1592,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #1c74fe;
+  border: 1px solid #1a66e0;
   border-radius: 4px;
   background: #f5f9ff;
-  color: #1c74fe;
+  color: #1a66e0;
   font-size: 30px;
   font-weight: 600;
 }
@@ -1615,7 +1615,7 @@
   border-radius: 10px;
 }
 .fp-fleet-logo a {
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp-logo-upload {
   display: flex;
@@ -1645,7 +1645,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #1c74fe;
+  color: #1a66e0;
   background: #e0ebff;
   border-radius: 4px;
   width: 29px;
@@ -1665,7 +1665,7 @@
 .fp-usage small {
   display: block;
   text-align: right;
-  color: #1c74fe;
+  color: #1a66e0;
   font-size: 10px;
 }
 .fp-usage progress {
@@ -1673,13 +1673,13 @@
   height: 8px;
   border-radius: 9px;
   overflow: hidden;
-  accent-color: #1c74fe;
+  accent-color: #1a66e0;
 }
 .fp-usage progress::-webkit-progress-bar {
   background: #ddd;
 }
 .fp-usage progress::-webkit-progress-value {
-  background: #1c74fe;
+  background: #1a66e0;
   border-radius: 9px;
 }
 .fp-notification-channel {
@@ -1691,7 +1691,7 @@
   align-items: start;
 }
 .fp-notification-channel > svg {
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp-notification-channel strong {
   font-weight: 500;
@@ -1718,7 +1718,7 @@
   border-radius: 99px;
 }
 .fp-toggle.on:before {
-  background: #1c74fe;
+  background: #1a66e0;
 }
 .fp-toggle > span {
   position: absolute;
@@ -1983,7 +1983,7 @@
   display: block;
   height: 4px;
   width: 115px;
-  background: #1c74fe;
+  background: #1a66e0;
   margin-top: 20px;
 }
 .fp-login-content {
@@ -2098,7 +2098,7 @@
   gap: 8px;
   text-align: center;
   font-size: 12px;
-  color: #777;
+  color: #6b6b6b;
 }
 .fp-login-preview a {
   display: inline-flex;
@@ -3023,7 +3023,7 @@
   content: "•";
   position: absolute;
   left: 0;
-  color: #1c74fe;
+  color: #1a66e0;
 }
 .fp-login-settings {
   margin: 28px 0 8px;

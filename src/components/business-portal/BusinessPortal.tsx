@@ -38,7 +38,7 @@ function Screen({ path }: { path: string }) {
 
 export function BusinessPortal({ path }: { path: string }) {
   const router = useRouter();
-  const { status, error, refresh } = usePortal();
+  const { status, error, refresh, signOut } = usePortal();
 
   useEffect(() => {
     if (status === "signed_out" && path !== "sign-in") router.replace(portalHref("sign-in"));
@@ -50,10 +50,10 @@ export function BusinessPortal({ path }: { path: string }) {
   if (status === "no_business") return <CreateBusiness />;
   if (status === "error") {
     return (
-      <div className="mx-auto max-w-lg px-4 py-20">
+      <main className="mx-auto max-w-lg px-4 py-20">
         <ErrorNote error={error ?? "Something went wrong."} />
-        <div className="mt-4"><Button onClick={() => void refresh()}>Try again</Button></div>
-      </div>
+        <div className="mt-4 flex gap-2"><Button onClick={() => void refresh()}>Try again</Button><Button variant="secondary" onClick={() => void signOut()}>Sign out</Button></div>
+      </main>
     );
   }
   return (

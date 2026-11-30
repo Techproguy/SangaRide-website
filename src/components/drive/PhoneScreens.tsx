@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 
 export function PhoneFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-[1.9rem] bg-navy-950 p-1.5 shadow-panel ${className}`}>
+    // Illustrations of the driver app; the step text beside each one carries the meaning.
+    <div aria-hidden="true" className={`rounded-[1.9rem] bg-navy-950 p-1.5 shadow-panel ${className}`}>
       <div className="relative flex aspect-[9/18] flex-col overflow-hidden rounded-[1.5rem] bg-white text-ink">
         <span className="absolute top-1.5 left-1/2 z-10 h-3.5 w-14 -translate-x-1/2 rounded-full bg-navy-950" aria-hidden="true" />
         {children}

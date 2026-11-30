@@ -49,7 +49,8 @@ export function PeopleGallery() {
 
         <ul
           ref={rail}
-          aria-label="Perspectives"
+          aria-label="Perspectives, scroll sideways for more"
+          tabIndex={0}
           className="scrollbar-none -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0"
         >
           {perspectives.map((p) => (

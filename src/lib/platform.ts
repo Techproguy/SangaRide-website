@@ -85,6 +85,9 @@ export const driverSignUpSteps = [
   "Submit for review — you'll see the outcome in the app",
 ];
 
+/** Company contact for business, partnership and press enquiries (the address the legal documents use). */
+export const companyEmail = "info@sangatechnologies.com";
+
 export const support = {
   email: "support@sangaride.com",
   hours: "24/7",
