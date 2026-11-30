@@ -1,8 +1,8 @@
 import { Check, CornerUpRight, Navigation, ShieldCheck, Star, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
-// Conceptual Driver app states for the walkthrough, built in code rather than generated images.
-// Replace with approved, redacted Driver app screenshots before publication (spec §4, §14.4).
+// Conceptual driver app states for the walkthrough, built in code rather than generated images.
+// Replace with approved, redacted driver app screenshots before publication (spec §4, §14.4).
 // One consistent sample: ₦6,000 fare, 15% example fee (₦900), ₦5,100 trip earnings.
 
 export function PhoneFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -82,7 +82,7 @@ export function VerifyScreen() {
       <div className="flex flex-1 flex-col px-3 pb-3">
         <p className="text-center text-[0.7rem] font-bold">Verify pickup</p>
         <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2 py-1.5 text-[0.55rem] font-semibold text-emerald-800">
-          <Check className="h-3 w-3 shrink-0" /> Rider completed Match Check
+          <Check className="h-3 w-3 shrink-0" /> You arrived at pickup
         </div>
         <p className="mt-3 text-[0.6rem] font-semibold">Enter the rider&apos;s Trip PIN</p>
         <div className="mt-1.5 grid grid-cols-4 gap-1.5">

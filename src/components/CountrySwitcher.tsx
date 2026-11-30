@@ -4,12 +4,13 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { countries, type CountryCode } from "@/lib/content";
 import { FlagNigeria, FlagUnitedStates } from "./icons";
+import { useMarket } from "./Market";
 
 const flags = { NG: FlagNigeria, US: FlagUnitedStates };
 
 export function CountrySwitcher({ align = "right", up = false, compact = false }: { align?: "left" | "right"; up?: boolean; compact?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [country, setCountry] = useState<CountryCode>("NG");
+  const { market: country, setMarket: setCountry } = useMarket();
   const ref = useRef<HTMLDivElement>(null);
   const Flag = flags[country];
 

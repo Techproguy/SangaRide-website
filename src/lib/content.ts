@@ -1,5 +1,5 @@
 // Website copy and configuration in one place so content can later move to a CMS.
-// Figures, cities and capacities mirror the design boards and still need operations sign-off.
+// Ride classes, capacities and cities follow the Sanga Ride API and apps (see lib/platform.ts).
 
 export type CountryCode = "NG" | "US";
 
@@ -30,6 +30,7 @@ export const rideMenu = {
     { label: "Airport", href: "/airport" },
     { label: "Intercity", href: "/intercity" },
     { label: "Hourly", href: "/hourly" },
+    { label: "Deliveries", href: "/deliveries" },
     { label: "All ride options", href: "/ride" },
   ],
 };
@@ -49,44 +50,44 @@ export type Ride = {
   compare: { bestFor: string; typicalUse: string; groupSize: string; luggage: string; availability: string };
 };
 
-const standardHighlights = ["Clean, well-maintained vehicles", "Verified and trained drivers", "Available in select cities in Nigeria and the United States"];
+const standardHighlights = ["Vehicles checked before they join", "Drivers verified before their first trip", "Launching in Lagos, Abuja and Ibadan; US cities to be announced"];
 
 export const rides: Ride[] = [
   {
     id: "go", name: "Sanga Go", tagline: "Affordable, everyday rides.", seats: "1–4", bags: "2 bags", feature: "A/C", image: "/images/car-go.webp",
     description: "A practical option for everyday journeys around the city.",
     highlights: ["Affordable and reliable", ...standardHighlights],
-    compare: { bestFor: "Everyday rides", typicalUse: "City travel", groupSize: "1–4", luggage: "Everyday luggage", availability: "Select cities, NG & US" },
+    compare: { bestFor: "Everyday rides", typicalUse: "City travel", groupSize: "1–4", luggage: "Everyday luggage", availability: "Launch cities" },
   },
   {
     id: "plus", name: "Sanga Plus", tagline: "More comfort for every trip.", seats: "1–4", bags: "2 bags", feature: "A/C", image: "/images/car-plus.webp",
     description: "Newer, roomier cars for when comfort matters a little more.",
     highlights: ["Extra comfort and space", ...standardHighlights],
-    compare: { bestFor: "Extra comfort", typicalUse: "City & special trips", groupSize: "1–4", luggage: "More luggage space", availability: "Select cities, NG & US" },
+    compare: { bestFor: "Extra comfort", typicalUse: "City & special trips", groupSize: "1–4", luggage: "More luggage space", availability: "Launch cities" },
   },
   {
     id: "xl", name: "Sanga XL", tagline: "Room for the whole group.", seats: "Up to 6", bags: "4 bags", feature: "A/C", image: "/images/car-xl.webp",
     description: "Larger vehicles for groups, families and extra luggage.",
     highlights: ["Room for groups and luggage", ...standardHighlights],
-    compare: { bestFor: "Groups", typicalUse: "Group travel", groupSize: "Up to 6", luggage: "Group luggage", availability: "Select cities, NG & US" },
+    compare: { bestFor: "Groups", typicalUse: "Group travel", groupSize: "Up to 6", luggage: "Group luggage", availability: "Launch cities" },
   },
   {
     id: "lux", name: "Sanga Lux", tagline: "A premium experience.", seats: "1–4", bags: "3 bags", feature: "A/C", image: "/images/car-lux.webp",
-    description: "High-end vehicles and top-rated drivers for business and special moments.",
+    description: "High-end vehicles for business travel and special moments.",
     highlights: ["Premium vehicles and service", ...standardHighlights],
-    compare: { bestFor: "Premium travel", typicalUse: "Business & special moments", groupSize: "1–4", luggage: "Premium luggage space", availability: "Select cities, NG & US" },
+    compare: { bestFor: "Premium travel", typicalUse: "Business & special moments", groupSize: "1–4", luggage: "Premium luggage space", availability: "Launch cities" },
   },
   {
-    id: "moto", name: "Sanga Moto", tagline: "Beat the traffic.", seats: "1", bags: null, feature: "Helmet", image: "/images/car-moto.webp",
-    description: "Fast, affordable two-wheel trips for solo riders, where supported.",
-    highlights: ["Quick through busy streets", "Helmet provided for every trip", "Verified and trained riders", "Available where supported"],
-    compare: { bestFor: "Fast, affordable", typicalUse: "City travel", groupSize: "1", luggage: "Light luggage", availability: "Select cities (where supported)" },
+    id: "moto", name: "Sanga Moto", tagline: "Beat the traffic.", seats: "1–2", bags: null, feature: "Two wheels", image: "/images/car-moto.webp",
+    description: "Fast, affordable motorcycle trips through busy streets, where supported.",
+    highlights: ["Quick through busy streets", "Riders verified before their first trip", "Light luggage only", "Available where supported"],
+    compare: { bestFor: "Fast, affordable", typicalUse: "City travel", groupSize: "1–2", luggage: "Light luggage", availability: "Where supported" },
   },
   {
     id: "assist", name: "Sanga Assist", tagline: "Assistance-focused rides.", seats: "1–4", bags: "2 bags", feature: "Assistance", image: "/images/car-assist.webp",
-    description: "Rides with drivers trained to give extra help getting in, out and on your way.",
-    highlights: ["Drivers trained to assist", "Room for mobility equipment, where supported", "Verified and trained drivers", "Available where supported"],
-    compare: { bestFor: "Supported travel", typicalUse: "Assistance needs", groupSize: "1–4", luggage: "Mobility equipment (where supported)", availability: "Select cities (where supported)" },
+    description: "Rides for people who need a little extra help getting in, out and on their way.",
+    highlights: ["Extra help getting in, out and on your way", "Wheelchair-accessible vehicles, where available", "Drivers verified before their first trip", "Available where supported"],
+    compare: { bestFor: "Supported travel", typicalUse: "Assistance needs", groupSize: "1–4", luggage: "Mobility equipment (where supported)", availability: "Where supported" },
   },
 ];
 
@@ -94,6 +95,7 @@ export const journeys = [
   { title: "Airport", text: "Reliable pickups and drop-offs.", image: "/images/journey-airport.webp", href: "/airport" },
   { title: "City", text: "Move around your city with ease.", image: "/images/journey-city.webp", href: "/ride" },
   { title: "Intercity", text: "Travel between cities with trusted drivers.", image: "/images/journey-intercity.webp", href: "/intercity" },
+  { title: "Deliveries", text: "Send documents and packages across town.", image: "/images/phone-hand.webp", href: "/deliveries" },
 ];
 
 export const footerGroups = [
@@ -104,7 +106,7 @@ export const footerGroups = [
       { label: "Drive", href: "/drive" },
       { label: "Business", href: "/business" },
       { label: "Fleet", href: "/fleet" },
-      { label: "Safety", href: "/safety" },
+      { label: "Deliveries", href: "/deliveries" },
       { label: "Cities", href: "/cities" },
     ],
   },
@@ -112,9 +114,8 @@ export const footerGroups = [
     title: "Company",
     links: [
       { label: "About", href: "/about" },
-      { label: "Careers", href: "/careers" },
-      { label: "Press", href: "/press" },
       { label: "Contact", href: "/contact" },
+      { label: "Accessibility", href: "/accessibility" },
     ],
   },
   {
@@ -125,7 +126,8 @@ export const footerGroups = [
       { label: "Terms", href: "/legal/terms" },
       { label: "Privacy", href: "/legal/privacy" },
       { label: "Cookies", href: "/legal/cookies" },
-      { label: "Accessibility", href: "/accessibility" },
+      { label: "Driver agreement", href: "/legal/driver-agreement" },
+      { label: "Community guidelines", href: "/legal/community-guidelines" },
     ],
   },
 ];

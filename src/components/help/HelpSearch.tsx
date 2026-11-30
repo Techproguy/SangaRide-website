@@ -2,7 +2,7 @@
 
 import { ChevronRight, Search, SearchX } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { articlePath, helpAreas, helpContactPath, popularSearches, searchArticles } from "@/lib/help";
 
 /** Searches published articles only; chips run the same search as typing and pressing Enter. */
@@ -12,6 +12,11 @@ export function HelpSearch() {
   const results = submitted ? searchArticles(submitted) : [];
   const run = (q: string) => setSubmitted(q.trim() || null);
 
+  // The header search icon links to /help#help-search: put the cursor in the box.
+  useEffect(() => {
+    if (window.location.hash === "#help-search") document.getElementById("help-search")?.focus();
+  }, []);
+
   return (
     <div>
       <form
@@ -20,7 +25,7 @@ export function HelpSearch() {
           e.preventDefault();
           run(query);
         }}
-        className="mt-8 flex h-14 items-center gap-2 rounded-2xl border border-slate-200 bg-white pr-2 pl-4 shadow-card focus-within:border-brand-500"
+        className="mt-8 flex h-14 scroll-mt-28 items-center gap-2 rounded-2xl border border-slate-200 bg-white pr-2 pl-4 shadow-card focus-within:border-brand-500"
       >
         <Search className="h-5 w-5 shrink-0 text-muted" />
         <label htmlFor="help-search" className="sr-only">

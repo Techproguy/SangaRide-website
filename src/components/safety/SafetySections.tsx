@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, CarFront, FileText, Fingerprint, HeartHandshake,
 import Image from "next/image";
 import Link from "next/link";
 import { safetyMarkets, safetyPrivacy } from "@/lib/safety";
-import { countries } from "@/lib/content";
+import { marketFacts, support } from "@/lib/platform";
 import { MarketToggle, useMarket } from "../Market";
 
 export function SafetyHero() {
@@ -48,8 +48,8 @@ export function SafetyPrivacy() {
           </div>
         </div>
         <details className="mt-7 border-t border-white/15 pt-1 text-[0.8rem]">
-          <summary className="min-h-11 cursor-pointer py-3 font-semibold text-white/85">Privacy notices, your rights & audio protection</summary>
-          <div className="max-w-3xl space-y-2 pb-3 leading-relaxed text-white/65"><p>{safetyMarkets[market].privacy} Retention periods and rights procedures must follow that notice.</p><p>Trip Audio Protection is proposed, not confirmed as live here. It does not mean continuous listening. Any release needs applicable consent, recording, access and retention rules.</p></div>
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold text-white/85">Privacy notice and your rights</summary>
+          <div className="max-w-3xl space-y-2 pb-3 leading-relaxed text-white/65"><p>{safetyMarkets[market].privacy}</p><p><Link href="/legal/privacy" className="font-semibold text-white underline underline-offset-2">Read the Sanga Ride privacy policy</Link></p></div>
         </details>
       </div>
     </section>
@@ -64,8 +64,8 @@ export function SafetyResources() {
         <div><p className="eyebrow text-brand-600">Keep these close</p><h2 id="resources-title" className="mt-2 text-2xl font-extrabold tracking-tight">A clearer next step.</h2></div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Link href="/help" className="group flex min-h-24 items-center gap-4 rounded-2xl border border-slate-200 p-5 transition hover:border-brand-400 hover:bg-brand-50"><MessageCircle className="h-6 w-6 shrink-0 text-brand-600" /><span><span className="block text-sm font-bold">Visit the Help Center</span><span className="mt-1 block text-xs leading-relaxed text-muted">Browse the available support overview.</span></span><ArrowRight className="ml-auto h-4 w-4 shrink-0 transition group-hover:translate-x-1" /></Link>
-          <div className="flex gap-4 rounded-2xl bg-surface p-5"><ShieldCheck className="h-6 w-6 shrink-0 text-brand-600" /><div><h3 className="text-sm font-bold">Need urgent help?</h3><p className="mt-1 text-xs leading-relaxed text-muted">Contact local emergency services for immediate danger. This website cannot send emergency assistance.</p></div></div>
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted sm:col-span-2"><Fingerprint className="mt-0.5 h-4 w-4 shrink-0" />Verified {countries[market].name} safety contacts and privacy documents are not published here yet. Use supported channels in the app where available; this page does not accept reports.</p>
+          <div className="flex gap-4 rounded-2xl bg-surface p-5"><ShieldCheck className="h-6 w-6 shrink-0 text-brand-600" /><div><h3 className="text-sm font-bold">Need urgent help?</h3><p className="mt-1 text-xs leading-relaxed text-muted">For immediate danger, call <strong className="text-ink">{marketFacts[market].emergencyNumber}</strong> or use SOS in the app. This website cannot send emergency assistance.</p></div></div>
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted sm:col-span-2"><Fingerprint className="mt-0.5 h-4 w-4 shrink-0" />To report a trip, use Report an issue in the app so the trip details travel with it. For anything else, email <a href={`mailto:${support.email}`} className="font-semibold text-brand-700 hover:underline">{support.email}</a>. This page does not accept reports.</p>
         </div>
       </div>
     </section>

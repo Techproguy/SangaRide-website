@@ -61,8 +61,8 @@ function SectionHeader({ id, title, text, action }: { id: string; title: string;
 /** 01–02: compact search hero with the priority actions beside it. No photography. */
 export function HelpHero() {
   const actions = [
-    { title: "Track a support request", text: "Sign in to view and manage your requests.", href: helpRequestsPath, icon: ClipboardCheck },
-    { title: "Contact support", text: "Channels available in your region.", href: helpContactPath, icon: Headset },
+    { title: "Track a report", text: "Follow up in the app, under My reports.", href: helpRequestsPath, icon: ClipboardCheck },
+    { title: "Contact support", text: "Chat, call or email our team, 24/7.", href: helpContactPath, icon: Headset },
   ];
 
   return (
@@ -225,14 +225,14 @@ export function GuidedHelpAndRequests() {
           <p className="eyebrow text-brand-600">Your support requests</p>
           <h2 className="mt-3 text-[1.75rem] leading-tight font-extrabold tracking-[-0.03em]">Following up on an issue?</h2>
           <p className="mt-2 text-[0.92rem] leading-relaxed text-muted">
-            Sign in to see updates, respond to requests and check the outcome. Request details are only shown to you.
+            Open Support in the app and go to My reports to see updates, reply and check the outcome. Report details are only shown to you.
           </p>
           <div className="action-pair mt-auto flex flex-wrap gap-3 pt-8">
             <Link
-              href={`/sign-in?next=${encodeURIComponent(helpRequestsPath)}`}
+              href={helpRequestsPath}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-white transition hover:bg-black"
             >
-              Sign in to track <ArrowRight className="h-4 w-4" />
+              How to track a report <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="#popular-topics"
@@ -247,13 +247,13 @@ export function GuidedHelpAndRequests() {
   );
 }
 
-/** 07: closing escalation band — routes only, no invented numbers, emails or hours. */
+/** 07: closing escalation band. Contact details come from lib/platform.ts. */
 export function MoreHelp() {
   const options = [
     { title: "Help articles", text: "Search our knowledge base.", href: "/help/articles", icon: BookOpen, safety: false },
-    { title: "Contact support", text: "Channels available in your region.", href: helpContactPath, icon: Headset, safety: false },
+    { title: "Contact support", text: "Chat, call or email our team, 24/7.", href: helpContactPath, icon: Headset, safety: false },
     { title: "Safety help", text: "For urgent safety concerns.", href: helpSafetyPath, icon: ShieldAlert, safety: true },
-    { title: "App support", text: "Help within the Sanga app.", href: "/help/app", icon: Smartphone, safety: false },
+    { title: "App support", text: "Getting and using the apps.", href: "/help/app", icon: Smartphone, safety: false },
   ];
 
   return (

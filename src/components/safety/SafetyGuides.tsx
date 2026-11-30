@@ -59,9 +59,9 @@ export function PickupGuide() {
   const Icon = icons[step];
   function restart(reassignment = false) { setStep(0); setMismatch(false); setReassigned(reassignment); }
   return (
-    <section id="pickup-guide" aria-label="Match Check and Trip PIN guide" className="scroll-mt-24 bg-surface py-8 sm:py-10">
+    <section id="pickup-guide" aria-label="Pickup check and Trip PIN guide" className="scroll-mt-24 bg-surface py-8 sm:py-10">
       <div className="container-page grid items-start gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
-        <div><SectionIntro eyebrow="Match Check → Trip PIN" title="A few checks. A clearer start." text="First the vehicle. Then the driver. Only after Match Check comes the Trip PIN." /><p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-2.5 py-1.5 text-[0.65rem] font-semibold text-brand-700"><CircleAlert className="h-3.5 w-3.5" />Illustrative guide — not a live trip</p></div>
+        <div><SectionIntro eyebrow="Confirm details → Trip PIN" title="A few checks. A clearer start." text="First the vehicle. Then the driver. Only after you confirm both do you share your Trip PIN." /><p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-brand-200 px-2.5 py-1.5 text-[0.65rem] font-semibold text-brand-700"><CircleAlert className="h-3.5 w-3.5" />Illustrative guide — not a live trip</p></div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <ol aria-label="Pickup verification order" className="grid grid-cols-4 gap-2">
             {pickupSteps.map((item, i) => <li key={item.title} aria-current={!mismatch && i === step ? "step" : undefined} className={`border-t-[3px] pt-2 ${!mismatch && i <= step ? "border-brand-600" : "border-slate-200"}`}><span className="text-[0.65rem] font-bold text-brand-600">0{i + 1}</span><span className={`mt-1 hidden text-[0.7rem] leading-snug font-semibold sm:block ${i === step ? "text-ink" : "text-muted"}`}>{item.title}</span></li>)}
@@ -83,11 +83,11 @@ export function PickupGuide() {
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
             <button type="button" onClick={() => mismatch ? restart() : setStep(s => Math.max(0, s - 1))} disabled={!mismatch && step === 0} className={`${actionClass} text-muted hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40`}><ArrowLeft className="h-3.5 w-3.5" />Back</button>
-            <button type="button" onClick={() => mismatch || step === 3 ? restart() : setStep(s => s + 1)} className={`${actionClass} bg-brand-600 text-white hover:bg-brand-700`}>{mismatch || step === 3 ? "Restart guide" : step === 2 ? "Show Match Check example" : "Next step"}{mismatch || step === 3 ? <RotateCcw className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}</button>
+            <button type="button" onClick={() => mismatch || step === 3 ? restart() : setStep(s => s + 1)} className={`${actionClass} bg-brand-600 text-white hover:bg-brand-700`}>{mismatch || step === 3 ? "Restart guide" : step === 2 ? "Show the confirm step" : "Next step"}{mismatch || step === 3 ? <RotateCcw className="h-3.5 w-3.5" /> : <ArrowRight className="h-3.5 w-3.5" />}</button>
           </div>
           {!mismatch && step < 3 && <button type="button" onClick={() => setMismatch(true)} className="mt-1 inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-amber-800 hover:underline"><TriangleAlert className="h-3.5 w-3.5" />Something doesn’t match</button>}
           <details className="mt-2 border-t border-slate-100 text-[0.7rem] leading-relaxed text-muted"><summary className="min-h-11 cursor-pointer py-3 font-semibold">What if my driver or car changes?</summary><p>Previous checks and PIN no longer apply. Start again with the new assignment.</p><button type="button" onClick={() => restart(true)} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-600 hover:underline"><RotateCcw className="h-3.5 w-3.5" />Try reassignment</button></details>
-          <p role="status" className="sr-only">{reassigned ? "Reassignment example: previous Match Check and PIN invalidated. Start again at vehicle review." : ""}</p>
+          <p role="status" className="sr-only">{reassigned ? "Reassignment example: previous checks and PIN no longer apply. Start again at vehicle review." : ""}</p>
         </div>
       </div>
     </section>

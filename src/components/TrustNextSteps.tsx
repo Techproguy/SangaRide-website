@@ -1,7 +1,7 @@
 import { ArrowRight, Phone, Search, ShieldCheck, Star, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { AppleIcon, GooglePlayIcon, QrGraphic } from "./icons";
+import { StoreBadges } from "./StoreBadges";
 
 const sampleRides = [
   { name: "Sanga Go", price: "₦2,800", eta: "4 min", image: "/images/car-go.webp" },
@@ -72,34 +72,13 @@ export function TrustNextSteps() {
                 manage on the go.
               </h2>
               <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
-                Download the Sanga Ride app for a seamless experience — anytime, anywhere.
+                Get the Sanga Ride app to book rides and deliveries, track your trip and keep your receipts.
               </p>
-              <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-                <a href="#" aria-label="Download on the App Store" className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-2 text-white transition hover:bg-black sm:gap-2 sm:px-3.5">
-                  <AppleIcon className="h-4 w-4 shrink-0 sm:h-6 sm:w-6" />
-                  <span className="leading-none">
-                    <span className="block text-[0.55rem]">Download on the</span>
-                    <span className="block text-xs font-semibold sm:text-[0.95rem]">App Store</span>
-                  </span>
-                </a>
-                <a href="#" aria-label="Get it on Google Play" className="flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-2 text-white transition hover:bg-black sm:gap-2 sm:px-3.5">
-                  <GooglePlayIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-                  <span className="leading-none">
-                    <span className="block text-[0.55rem] uppercase">Get it on</span>
-                    <span className="block text-xs font-semibold sm:text-[0.95rem]">Google Play</span>
-                  </span>
-                </a>
-              </div>
+              <StoreBadges className="mt-6" />
             </div>
 
             <div className="relative mt-auto flex items-end justify-between gap-6 px-7 pb-3 sm:px-10">
               <PhoneMockups />
-              <div className="hidden shrink-0 items-center gap-3 pb-10 sm:flex sm:flex-col sm:text-center">
-                <span className="rounded-2xl bg-white p-2.5 shadow-card">
-                  <QrGraphic className="h-20 w-20 text-ink" />
-                </span>
-                <p className="max-w-[8rem] text-[0.75rem] leading-snug text-muted">Scan to download the Sanga Ride app</p>
-              </div>
             </div>
           </div>
         </div>
@@ -134,7 +113,7 @@ export function TrustNextSteps() {
   );
 }
 
-/** Illustrative app screens built in HTML; replace with approved Rider app screenshots. */
+/** Illustrative app screens built in HTML; replace with approved rider app screenshots. */
 function PhoneMockups() {
   return (
     <div className="relative mx-auto h-[370px] w-full min-w-0 max-w-[310px]" aria-hidden="true">

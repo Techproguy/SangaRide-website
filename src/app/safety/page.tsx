@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { MarketProvider } from "@/components/Market";
 import { SafetyHero, SafetyPrivacy, SafetyResources } from "@/components/safety/SafetySections";
 import { SafetyJourney, SafetyPeople, SafetyScenarios, PickupGuide } from "@/components/safety/SafetyGuides";
 
@@ -11,7 +10,6 @@ export const metadata: Metadata = {
 export default function SafetyPage() {
   return (
     <main>
-      <MarketProvider>
         <SafetyHero />
         <SafetyJourney />
         <PickupGuide />
@@ -19,7 +17,6 @@ export default function SafetyPage() {
         <SafetyPeople />
         <SafetyPrivacy />
         <SafetyResources />
-      </MarketProvider>
     </main>
   );
 }

@@ -5,12 +5,14 @@ import { CountrySwitcher } from "./CountrySwitcher";
 import { InstagramIcon, LinkedInIcon, Logo, XIcon, YouTubeIcon } from "./icons";
 import { NewsletterForm } from "./NewsletterForm";
 
-const socials = [
-  { label: "Sanga Ride on X", icon: XIcon },
-  { label: "Sanga Ride on Instagram", icon: InstagramIcon },
-  { label: "Sanga Ride on LinkedIn", icon: LinkedInIcon },
-  { label: "Sanga Ride on YouTube", icon: YouTubeIcon },
+// Add each verified profile URL here; an entry without one isn't shown, so nothing links to "#".
+const socials: { label: string; icon: typeof XIcon; href: string | null }[] = [
+  { label: "Sanga Ride on X", icon: XIcon, href: null },
+  { label: "Sanga Ride on Instagram", icon: InstagramIcon, href: null },
+  { label: "Sanga Ride on LinkedIn", icon: LinkedInIcon, href: null },
+  { label: "Sanga Ride on YouTube", icon: YouTubeIcon, href: null },
 ];
+const liveSocials = socials.filter((s): s is typeof s & { href: string } => s.href !== null);
 
 export function SiteFooter() {
   return (
@@ -23,16 +25,15 @@ export function SiteFooter() {
           </Link>
           <p className="mt-3 text-sm leading-relaxed text-white/60">People. Places. Possibilities.</p>
           </div>
-          <ul aria-label="Social media" className="order-4 flex items-center gap-3 lg:order-none lg:mt-6 lg:gap-5">
-            {socials.map(({ label, icon: Icon }) => (
+          {liveSocials.length > 0 && <ul aria-label="Social media" className="order-4 flex items-center gap-3 lg:order-none lg:mt-6 lg:gap-5">
+            {liveSocials.map(({ label, icon: Icon, href }) => (
               <li key={label}>
-                {/* Social destinations pending verification. */}
-                <a href="#" aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400 lg:h-auto lg:w-auto lg:border-0 lg:bg-transparent">
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-400 lg:h-auto lg:w-auto lg:border-0 lg:bg-transparent">
                   <Icon className="h-[18px] w-[18px]" />
                 </a>
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
 
         <nav aria-label="Footer" className="order-3 border-y border-white/10 lg:order-none lg:grid lg:grid-cols-3 lg:gap-14 lg:border-0">

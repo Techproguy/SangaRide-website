@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BookingIntentSummary } from "@/components/BookingIntentSummary";
+import { StoreBadges } from "@/components/StoreBadges";
 
 export const metadata: Metadata = {
   title: "Book a ride",
@@ -16,15 +17,17 @@ export default function BookPage() {
     <main className="bg-gradient-to-b from-surface to-white">
       <div className="container-page flex min-h-[70vh] flex-col items-center justify-center py-20 text-center">
         <div className="w-full max-w-xl">
-          <h1 className="heading-lg">Online booking is coming soon.</h1>
+          <h1 className="heading-lg">Book your ride in the app.</h1>
           <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
-            We&apos;re getting Sanga Ride ready on the web. When it launches, you&apos;ll see available rides and fares for
-            your route here.
+            Booking on the web is coming soon. For now, open the Sanga Ride app to see the rides and prices for your
+            route and book.
           </p>
 
           <Suspense>
             <BookingIntentSummary />
           </Suspense>
+
+          <StoreBadges className="mt-8 justify-center" />
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link

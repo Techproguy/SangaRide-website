@@ -163,9 +163,9 @@ export function SiteHeader() {
           <div className="hidden xl:block">
             <CountrySwitcher />
           </div>
-          <button type="button" aria-label="Search" className="hidden text-ink hover:text-brand-600 xl:block">
+          <Link href="/help#help-search" aria-label="Search help" className="hidden text-ink hover:text-brand-600 xl:block">
             <Search className="h-[18px] w-[18px]" />
-          </button>
+          </Link>
           <Link href="/sign-in" className="text-[0.82rem] font-semibold hover:text-brand-600">
             Sign in
           </Link>

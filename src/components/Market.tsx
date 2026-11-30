@@ -1,20 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { countries, type CountryCode } from "@/lib/content";
 
 /**
- * The market a page explains (currency, requirements, examples). It sets content context only —
- * it is not proof that a service or application is open there.
+ * The market the site explains (currency, requirements, examples). One choice for the whole site:
+ * the header, footer and page toggles all read and write it, and it is remembered on this device.
+ * It sets content context only — it is not proof that a service or application is open there.
  */
 const MarketContext = createContext<{ market: CountryCode; setMarket: (m: CountryCode) => void }>({
   market: "NG",
   setMarket: () => {},
 });
 
+const storageKey = "sanga-ride-market";
+
+const isMarket = (value: unknown): value is CountryCode => typeof value === "string" && value in countries;
+
 export function MarketProvider({ children }: { children: ReactNode }) {
-  const [market, setMarket] = useState<CountryCode>("NG");
+  const [market, setMarketState] = useState<CountryCode>("NG");
+
+  // A `?market=` hand-off wins, then the remembered choice. Storage can be unavailable
+  // (private windows, blocked site data), so every access is guarded and NG stays the default.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("market");
+    let remembered: string | null = null;
+    try {
+      remembered = window.localStorage.getItem(storageKey);
+    } catch {}
+    const initial = isMarket(fromUrl) ? fromUrl : isMarket(remembered) ? remembered : null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser-only state after hydration
+    if (initial) setMarketState(initial);
+  }, []);
+
+  const setMarket = useCallback((next: CountryCode) => {
+    setMarketState(next);
+    try {
+      window.localStorage.setItem(storageKey, next);
+    } catch {}
+  }, []);
+
   return <MarketContext value={{ market, setMarket }}>{children}</MarketContext>;
 }
 

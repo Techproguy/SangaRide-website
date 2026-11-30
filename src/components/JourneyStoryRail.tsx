@@ -4,7 +4,7 @@ import Link from "next/link";
 import { journeys } from "@/lib/content";
 
 // Varied widths give each journey its own crop instead of an equal card grid.
-const layout = ["lg:col-span-6", "lg:col-span-3", "lg:col-span-3"];
+const layout = ["lg:col-span-4", "lg:col-span-3", "lg:col-span-3", "lg:col-span-2"];
 
 export function JourneyStoryRail() {
   return (
@@ -18,7 +18,7 @@ export function JourneyStoryRail() {
           </h2>
           <div className="max-w-md">
             <p className="text-[0.95rem] leading-relaxed text-muted">
-              Airport, city, intercity and more — for the moments that matter.
+              Airport, city, intercity and deliveries — for the moments that matter.
             </p>
             <Link href="/ride" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-600 transition-all hover:gap-3">
               Explore journey options <ArrowRight className="h-4 w-4" />
@@ -37,7 +37,7 @@ export function JourneyStoryRail() {
                   src={j.image}
                   alt=""
                   fill
-                  sizes={i === 0 ? "(min-width: 1024px) 50vw, 80vw" : "(min-width: 1024px) 25vw, 80vw"}
+                  sizes={i === 0 ? "(min-width: 1024px) 34vw, 80vw" : "(min-width: 1024px) 25vw, 80vw"}
                   className="object-cover transition duration-700 group-hover:scale-105"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent" />

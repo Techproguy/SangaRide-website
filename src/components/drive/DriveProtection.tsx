@@ -12,15 +12,15 @@ const issueTypes = [
 const scenarios: { icon: typeof BadgeCheck; title: string; scenario: string; text: string; visual: ReactNode }[] = [
   {
     icon: BadgeCheck,
-    title: "Match Check",
+    title: "Pickup check",
     scenario: "Is this the right car?",
-    text: "Riders confirm the assigned driver and vehicle before the Trip PIN. You see when it's done.",
+    text: "Riders check your photo, vehicle and plate in the app before they share their Trip PIN.",
     visual: (
       <span className="flex flex-col items-center gap-2">
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-white">
           <BadgeCheck className="h-5 w-5" />
         </span>
-        <span className="text-[0.72rem] font-semibold">Match confirmed</span>
+        <span className="text-[0.72rem] font-semibold">Details confirmed</span>
       </span>
     ),
   },
@@ -28,7 +28,7 @@ const scenarios: { icon: typeof BadgeCheck; title: string; scenario: string; tex
     icon: KeyRound,
     title: "Trip PIN",
     scenario: "Who's getting in?",
-    text: "A trip starts only after Sanga verifies the Trip PIN, with set recovery steps if you're offline.",
+    text: "You enter the rider's Trip PIN to start the trip. Without the right PIN, the trip doesn't start.",
     visual: (
       <span className="grid grid-cols-4 gap-1.5">
         {["4", "1", "8", "7"].map((d, i) => (

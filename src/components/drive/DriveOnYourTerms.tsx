@@ -3,7 +3,7 @@ import { GoOnlineScreen, PhoneFrame } from "./PhoneScreens";
 
 // Verified capabilities only; service classes depend on market, zone, driver and vehicle (spec DR-04).
 const features = [
-  { icon: Power, title: "Choose when you go online", text: "Go online and offline from the Driver app when it suits you." },
+  { icon: Power, title: "Choose when you go online", text: "Go online and offline from the driver app when it suits you." },
   { icon: Layers, title: "Trips you're eligible for", text: "You receive offers for the trip categories your account and vehicle are set up for." },
   { icon: BarChart3, title: "Track your earnings", text: "See completed trips and the earnings history for each one." },
   { icon: Wallet, title: "See your payout status", text: "Follow payouts and any settlement balance where supported." },
@@ -20,7 +20,7 @@ export function DriveOnYourTerms() {
               Drive on your terms.
             </h2>
             <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
-              The Driver app puts the controls in your hands. Which trips and services you can offer depends on your
+              The Sanga Ride – Drive &amp; Deliver app puts the controls in your hands. Which trips and services you can offer depends on your
               market, zone and vehicle.
             </p>
             <p className="mt-6 text-[0.72rem] text-muted">Illustrative interface — final app screens to follow.</p>

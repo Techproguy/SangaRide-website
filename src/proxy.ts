@@ -1,9 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isPortalPath } from "@/lib/fleet-portal-routes";
+import { helpAreas, helpArticles } from "@/lib/help";
 
 // Reject unknown preview routes before Partial Prerendering sends HTTP headers.
 // This is routing validation, not authentication or an authorization boundary.
+const helpPages = new Set([
+  "", "articles", "contact", "requests", "app",
+  ...helpAreas.map((a) => a.id),
+  ...helpArticles.map((a) => `articles/${a.slug}`),
+]);
+
+function notFoundPage(message: string, back: { href: string; label: string }) {
+  return new NextResponse(
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found — Sanga Ride</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#fafcff;color:#000d38;font:16px system-ui;text-align:center"><main style="padding:32px"><h1>Page not found</h1><p>${message}</p><a href="${back.href}" style="color:#1550f0">${back.label}</a></main></body></html>`,
+    { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } },
+  );
+}
+
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/help")) {
+    const helpPath = request.nextUrl.pathname.slice("/help".length).replace(/^\/|\/$/g, "");
+    return helpPages.has(helpPath) ? NextResponse.next() : notFoundPage("This help page does not exist.", { href: "/help", label: "Go to the Help Center" });
+  }
+
   const path = request.nextUrl.pathname
     .slice("/fleet/portal".length)
     .replace(/^\/|\/$/g, "");
@@ -22,4 +41,4 @@ export function proxy(request: NextRequest) {
   );
 }
 
-export const config = { matcher: "/fleet/portal/:path*" };
+export const config = { matcher: ["/fleet/portal/:path*", "/help/:path*"] };

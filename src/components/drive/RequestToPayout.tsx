@@ -17,11 +17,11 @@ const steps = [
   },
   {
     title: "Verify the pickup",
-    short: "The rider runs Match Check, then the Trip PIN is verified.",
+    short: "Tap I've arrived, then enter the rider's Trip PIN.",
     Screen: VerifyScreen,
     details: [
-      "The rider checks that you and your vehicle match the app (Match Check). You'll see when they've done it.",
-      "The Trip PIN is then exchanged and verified by Sanga before the trip can start.",
+      "When you reach the pickup, tap I've arrived. The rider checks your photo, vehicle and plate in their app.",
+      "The rider then shares their Trip PIN with you. Enter it to start the trip; a wrong PIN can't start it.",
       "If a trip is reassigned, earlier verification and PINs no longer apply.",
     ],
   },
