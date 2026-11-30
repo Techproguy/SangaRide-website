@@ -168,7 +168,7 @@ function DriverSummary({ driver, eta }: { driver: Ride["driver"]; eta?: number }
       </span>
       <div className="min-w-0">
         <p className="font-semibold">{driver?.displayName ?? driver?.firstName ?? "Driver"} {driver?.rating ? <span className="inline-flex items-center gap-0.5 text-xs text-muted"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{driver.rating.toFixed(1)}</span> : null}</p>
-        <p className="truncate text-sm text-muted">{vehicleLine(driver)}{driver?.vehicle?.plateNumber ? ` · ${driver.vehicle.plateNumber}` : ""}{eta ? ` · ${eta} min away` : ""}</p>
+        <p className="truncate text-sm text-muted">{[vehicleLine(driver), driver?.vehicle?.plateNumber, eta ? `${eta} min away` : ""].filter(Boolean).join(" · ")}</p>
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ function DriverCard({ ride }: { ride: Ride }) {
       <DriverSummary driver={ride.driver} />
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
         <div className="rounded-xl bg-surface p-3"><dt className="text-xs text-muted">Plate</dt><dd className="text-base font-extrabold tracking-wide">{v?.plateNumber ?? "—"}</dd></div>
-        <div className="rounded-xl bg-surface p-3"><dt className="text-xs text-muted">Vehicle</dt><dd className="font-semibold">{vehicleLine(ride.driver)}{v?.year ? ` (${v.year})` : ""}</dd></div>
+        <div className="rounded-xl bg-surface p-3"><dt className="text-xs text-muted">Vehicle</dt><dd className="font-semibold">{[vehicleLine(ride.driver), v?.year].filter(Boolean).join(" · ") || "—"}</dd></div>
         {ride.driver?.ridesCompleted ? <div className="rounded-xl bg-surface p-3"><dt className="text-xs text-muted">Trips</dt><dd className="font-semibold">{ride.driver.ridesCompleted}</dd></div> : null}
       </dl>
       {ride.status === "accepted" && <div className="mt-4"><CancelButton ride={ride} reload={async () => {}} /></div>}

@@ -126,7 +126,7 @@ export const searching = (s: RideStatus) => ["searching", "checking", "sending",
 export const onTrip = (s: RideStatus) => ["accepted", "driver_arrived", "pin_verified", "in_progress", "arrived_at_dropoff", "payment_pending"].includes(s);
 export const vehicleLine = (d?: Driver | null) => {
   const v = d?.vehicle;
-  return [v?.colour, v?.make, v?.model].filter(Boolean).join(" ") || "Vehicle";
+  return [v?.colour, v?.make, v?.model].filter(Boolean).join(" ");
 };
 
 /**
