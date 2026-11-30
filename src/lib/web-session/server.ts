@@ -61,7 +61,12 @@ export async function apiFetch(path: string, init: { method?: string; body?: str
   if (init.body) h["Content-Type"] = "application/json";
   if (init.token) h.Authorization = `Bearer ${init.token}`;
   if (init.idempotencyKey) h["Idempotency-Key"] = init.idempotencyKey;
-  if (init.ip && init.ip !== "unknown") h["X-Forwarded-For"] = init.ip;
+  // The API trusts X-Forwarded-For only alongside the shared edge secret (board #288), so its
+  // per-visitor limits see the real visitor rather than this server.
+  if (init.ip && init.ip !== "unknown" && process.env.TRUSTED_EDGE_SECRET) {
+    h["X-Forwarded-For"] = init.ip;
+    h[process.env.TRUSTED_EDGE_HEADER ?? "X-Trusted-Edge-Secret"] = process.env.TRUSTED_EDGE_SECRET;
+  }
   try {
     return await fetch(`${API_BASE}${path}`, { method: init.method ?? "GET", headers: h, body: init.body ?? undefined, cache: "no-store", signal: AbortSignal.timeout(12_000) });
   } catch {
