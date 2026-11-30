@@ -63,10 +63,10 @@ export function BusinessHero() {
               Talk to Sales <ArrowRight className="h-4 w-4" />
             </MarketLink>
             <Link
-              href="#platform"
+              href="/business/portal"
               className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/50 px-6 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10"
             >
-              Explore the platform
+              Sign in to Sanga for Business
             </Link>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isPortalPath } from "@/lib/fleet-portal-routes";
 import { helpAreas, helpArticles } from "@/lib/help";
+import { isBusinessPortalPath } from "@/lib/business-portal/routes";
 
 // Reject unknown preview routes before Partial Prerendering sends HTTP headers.
 // This is routing validation, not authentication or an authorization boundary.
@@ -18,6 +19,10 @@ function notFoundPage(message: string, back: { href: string; label: string }) {
 }
 
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/business/portal")) {
+    const portalPath = request.nextUrl.pathname.slice("/business/portal".length).replace(/^\/|\/$/g, "");
+    return isBusinessPortalPath(portalPath) ? NextResponse.next() : notFoundPage("This business portal page does not exist.", { href: "/business/portal", label: "Go to Sanga for Business" });
+  }
   if (request.nextUrl.pathname.startsWith("/help")) {
     const helpPath = request.nextUrl.pathname.slice("/help".length).replace(/^\/|\/$/g, "");
     return helpPages.has(helpPath) ? NextResponse.next() : notFoundPage("This help page does not exist.", { href: "/help", label: "Go to the Help Center" });
@@ -41,4 +46,4 @@ export function proxy(request: NextRequest) {
   );
 }
 
-export const config = { matcher: ["/fleet/portal/:path*", "/help/:path*"] };
+export const config = { matcher: ["/fleet/portal/:path*", "/help/:path*", "/business/portal/:path*"] };

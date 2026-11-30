@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: "What the Sanga Ride website stores on your device, why, and how to control it.",
 };
 
-// Written for what this website does today: no cookies, no analytics or advertising, one preference
-// in local storage. If analytics, ads, chat widgets or embeds are ever added, update this page first
+// Written for what this website does today: no analytics or advertising, one preference in local
+// storage, and two essential session cookies set only when someone signs in to Sanga for Business. If analytics, ads, chat widgets or embeds are ever added, update this page first
 // and add a consent choice where the law requires one.
 export default function CookiesPage() {
   return (
@@ -21,7 +21,7 @@ export default function CookiesPage() {
 
       <h2>The short version</h2>
       <ul>
-        <li>This site does not set cookies.</li>
+        <li>The public pages of this site do not set cookies. If you sign in to Sanga for Business, we set two essential cookies to keep you signed in.</li>
         <li>We do not use analytics, advertising or tracking tools on this site, and we do not sell or share your browsing data.</li>
         <li>We remember one preference on your device: the country you choose, so the site shows the right information.</li>
       </ul>
@@ -52,8 +52,37 @@ export default function CookiesPage() {
           </tr>
         </tbody>
       </table>
+      <h3>When you sign in to Sanga for Business</h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">How long</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>sr_biz_at</code></td>
+            <td>Cookie (strictly necessary)</td>
+            <td>Keeps you signed in to Sanga for Business. It can&apos;t be read by scripts on the page and is only sent to the portal&apos;s own server routes.</td>
+            <td>Up to the length of your session (minutes)</td>
+          </tr>
+          <tr>
+            <td><code>sr_biz_rt</code></td>
+            <td>Cookie (strictly necessary)</td>
+            <td>Renews your session so you don&apos;t have to sign in again every few minutes. Removed when you sign out.</td>
+            <td>Up to 30 days, or until you sign out</td>
+          </tr>
+        </tbody>
+      </table>
       <p>
-        This preference is set only when you choose a country, stays on your device and is not sent to us. If your
+        These cookies are needed for the service you asked for, so they don&apos;t need consent. They are never used for
+        analytics or advertising.
+      </p>
+      <p>
+        The country preference is set only when you choose a country, stays on your device and is not sent to us. If your
         browser blocks storage, the site still works and shows Nigeria by default.
       </p>
 
@@ -73,8 +102,8 @@ export default function CookiesPage() {
       <h2>Your choices</h2>
       <p>
         You can clear the stored preference at any time by clearing this site&apos;s data in your browser settings, or
-        block site storage altogether. Because we use no cookies, analytics or advertising, there is nothing to opt out
-        of on this site.
+        block site storage altogether. Blocking cookies stops you signing in to Sanga for Business but doesn&apos;t affect
+        the rest of the site. Because we use no analytics or advertising, there is nothing to opt out of.
       </p>
       <p>
         In Nigeria, the Nigeria Data Protection Act 2023 gives you rights over your personal data, including to access,

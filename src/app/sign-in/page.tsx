@@ -1,4 +1,4 @@
-import { CarFront, Smartphone, Truck } from "lucide-react";
+import { Briefcase, CarFront, Smartphone, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TextHero } from "@/components/ContentPage";
@@ -7,7 +7,7 @@ import { brand } from "@/lib/platform";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Riders and drivers sign in to Sanga Ride in the apps. Fleet partners sign in to the fleet portal.",
+  description: "Riders and drivers sign in to Sanga Ride in the apps. Businesses and fleet partners sign in on the web.",
 };
 
 // There is no rider or driver web account: both sign in with a phone number in their app.
@@ -15,7 +15,7 @@ export default function SignInPage() {
   return (
     <main>
       <TextHero eyebrow="Sign in" title="Where would you like to sign in?" intro="Riders and drivers use the apps, with your phone number and a one-time code." />
-      <div className="container-page grid grid-cols-1 gap-4 pb-20 lg:grid-cols-3">
+      <div className="container-page grid grid-cols-1 gap-4 pb-20 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 p-6">
           <Smartphone className="h-6 w-6 text-brand-600" />
           <h2 className="mt-3 text-lg font-bold">Riders</h2>
@@ -27,6 +27,14 @@ export default function SignInPage() {
           <h2 className="mt-3 text-lg font-bold">Drivers</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">Sign in to {brand.driverApp} to go online, see earnings and manage your account.</p>
           <StoreBadges app="driver" className="mt-5" />
+        </div>
+        <div className="rounded-2xl border border-slate-200 p-6">
+          <Briefcase className="h-6 w-6 text-brand-600" />
+          <h2 className="mt-3 text-lg font-bold">Businesses</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Manage your team, approvals, company wallet and business rides in Sanga for Business.</p>
+          <Link href="/business/portal" className="mt-5 inline-flex h-11 items-center rounded-full bg-brand-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-700">
+            Sanga for Business
+          </Link>
         </div>
         <div className="rounded-2xl border border-slate-200 p-6">
           <Truck className="h-6 w-6 text-brand-600" />

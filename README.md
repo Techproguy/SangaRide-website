@@ -25,6 +25,20 @@ npm run test:preview   # fleet portal preview rules
 | Country choice (Nigeria / United States), shared and remembered | `src/components/Market.tsx` |
 | Unknown help and portal addresses answer 404 | `src/proxy.ts` |
 
+## Sanga for Business portal (`/business/portal`)
+
+A web portal for business admins on the **live Sanga Ride API**. A business is a group with `kind: business` (`/groups`), the same model the rider app uses, so the portal and the app edit the same records.
+
+- **Sign-in:** phone + one-time code (same account as the rider app). Tokens are kept in two httpOnly cookies scoped to `/api/business` and never reach the browser.
+- **API access:** every call goes through `src/app/api/business/proxy/[...path]`, which only forwards an allowlist of routes and methods (`src/lib/business-portal/server.ts`). This also avoids the API's CORS list, which doesn't include the website.
+- **Live today:** create a business, overview, people (invite by phone or CSV, roles, permissions, monthly limits, over-limit action, remove), approvals, company wallet (top-up, transactions), business ride history with filters, ride receipts, booking a business ride for yourself, CSV exports, support reports.
+- **Shown as "Coming soon"** (the API doesn't serve them yet): company-paid rides for guests or other members, per-person ride rules, purpose list and cost centres, statements and tax invoices, business verification, audit log, business notifications.
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `SANGA_API_BASE` | `https://api-staging.sangaride.com` | Sanga Ride API the portal talks to |
+| `GOOGLE_MAPS_API_KEY` | none | Server-side key with the Places API, for address search when booking. Without it, booking offers airports only |
+
 ## Keeping the site in line with the apps
 
 The Sanga Ride API and the rider and driver apps are the source of truth. When they change (a new city, document, support channel or store listing), update `src/lib/platform.ts`; when the legal documents change, run the sync script and commit the result. The site never quotes prices: the apps show the live price before anyone books.
