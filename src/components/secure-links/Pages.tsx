@@ -121,7 +121,7 @@ export function TripPage() {
 
 // ——— Active SOS for emergency contacts (/sos/[token]) ———
 
-type PublicSos = { status?: string; statusLabel?: string; startedAt?: string; createdAt?: string; endedAt?: string | null; person?: { firstName?: string; name?: string; phone?: string }; user?: { firstName?: string; name?: string; phoneMasked?: string }; location?: Loc; lastLocation?: Loc; ride?: { reference?: string; driver?: { displayName?: string; vehicle?: { plateNumber?: string; make?: string; model?: string; colour?: string } }; pickup?: Loc; dropoff?: Loc } | null; emergencyNumber?: string };
+type PublicSos = { status?: string; statusLabel?: string; startedAt?: string; createdAt?: string; endedAt?: string | null; person?: { firstName?: string; name?: string; phone?: string }; user?: { firstName?: string; name?: string; phoneMasked?: string }; location?: Loc; lastLocation?: Loc; ride?: { reference?: string; driver?: { displayName?: string; vehicle?: { plateNumber?: string; make?: string; model?: string; colour?: string } }; vehicle?: { plateNumber?: string; make?: string; model?: string; colour?: string } | null; pickup?: Loc; dropoff?: Loc | null } | null; emergencyNumber?: string };
 
 export function SosPage() {
   const token = useToken();
@@ -135,7 +135,7 @@ export function SosPage() {
   const c = coords(loc);
   const f = freshness(loc?.updatedAt ?? loc?.at ?? loc?.recordedAt ?? null, r.at || undefined);
   const name = d?.person?.firstName ?? d?.person?.name ?? d?.user?.firstName ?? d?.user?.name ?? "Someone";
-  const v = d?.ride?.driver?.vehicle;
+  const v = d?.ride?.vehicle ?? d?.ride?.driver?.vehicle;
   const emergency = d?.emergencyNumber ?? "112 (Nigeria) or 911 (US)";
   return (
     <LinkFrame>
@@ -172,22 +172,30 @@ export function TrackEntry() {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
-  function open(e: React.FormEvent) {
+  async function open(e: React.FormEvent) {
     e.preventDefault();
     const v = value.trim();
-    const m = v.match(/(?:\/t\/|\/public\/trips\/|\/trips\/)([A-Za-z0-9_-]{8,128})/) ?? v.match(/^([A-Za-z0-9_-]{8,128})$/);
-    if (!m) { setError("Paste the link or code you were sent."); return; }
-    router.push(`/t/${m[1]}`);
+    const link = v.match(/\/(t|d|p|sos)\/([A-Za-z0-9_-]{8,128})/);
+    if (link) { router.push(`/${link[1]}/${link[2]}`); return; }
+    // A delivery reference (e.g. SR-12345678): the API resolves it to the recipient page.
+    if (/^[A-Za-z0-9_-]{4,40}$/.test(v)) {
+      const r = await fetchPublic<{ url?: string; token?: string; path?: string }>(`/public/track/${encodeURIComponent(v)}`);
+      const target = r.data?.token ? `/d/${r.data.token}` : r.data?.path ?? (r.data?.url ? new URL(r.data.url).pathname : null);
+      if (target) { router.push(target); return; }
+      setError(r.error ?? "We couldn't find that reference.");
+      return;
+    }
+    setError("Paste the link or reference you were sent.");
   }
   return (
     <LinkFrame>
       <h1 className="text-2xl font-extrabold tracking-tight">Track a trip or delivery</h1>
       <p className="mt-2 text-sm text-muted">Paste the tracking link or code someone shared with you. You don&apos;t need an account.</p>
       <form onSubmit={open} className="mt-6 space-y-4 rounded-[1.5rem] bg-white p-6 shadow-card">
-        <Field label="Tracking link or code" error={error}><input value={value} onChange={(e) => { setValue(e.target.value); setError(null); }} className={inputClass} /></Field>
+        <Field label="Tracking link or delivery reference" error={error}><input value={value} onChange={(e) => { setValue(e.target.value); setError(null); }} className={inputClass} /></Field>
         <Button type="submit" disabled={!value.trim()}>Track</Button>
       </form>
-      <p className="mt-6 text-xs text-muted">Receiving a package? Delivery tracking links for recipients are coming soon; until then the sender can share their delivery&apos;s live link with you.</p>
+      <p className="mt-6 text-xs text-muted">Receiving a package? You get a text with your own link; you can also enter the delivery reference the sender gave you.</p>
     </LinkFrame>
   );
 }

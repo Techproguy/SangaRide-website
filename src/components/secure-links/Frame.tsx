@@ -17,6 +17,17 @@ export function LinkFrame({ children }: { children: ReactNode }) {
   );
 }
 
+export async function postPublic<T>(path: string, body: unknown = {}): Promise<{ data: T | null; error: string | null; status: number; code?: string }> {
+  try {
+    const res = await fetch(`/api/public${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" });
+    const out = await res.json().catch(() => null);
+    if (!res.ok || out?.success === false) return { data: null, status: res.status, code: out?.code, error: out?.message ?? "That didn't work. Try again." };
+    return { data: (out?.data ?? out) as T, error: null, status: res.status };
+  } catch {
+    return { data: null, status: 0, error: "We couldn't reach Sanga Ride. Check your connection." };
+  }
+}
+
 export async function fetchPublic<T>(path: string): Promise<{ data: T | null; error: string | null; status: number }> {
   try {
     const res = await fetch(`/api/public${path}`, { cache: "no-store" });
