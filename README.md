@@ -42,6 +42,15 @@ Book rides and deliveries on the web with the same Sanga Ride account as the app
 - Rider web turns the API's share links (which point at the API and answer JSON) into these pages. The backend should generate them on the website's domain.
 - Waiting on the backend: the passenger's own link for a ride booked for them (Match Check and PIN from the link), the web safety handoff (SOS from the link), and delivery recipient tracking and verification.
 
+## Fleet portal (`/fleet/portal`)
+
+The live fleet portal on the fleet-owner API (board #287), through `src/app/api/fleet/proxy` (allowlist in `src/lib/fleet-live/server.ts`) and `/api/fleet/download` for CSV reports.
+
+- Sign in (same account as the apps), apply as a fleet partner (Sanga verifies the fleet), then: overview and alerts, drivers (invite by phone, accepted in the driver app; suspend, resume, end; per-driver split overrides), vehicles (add, documents with expiry, retire/reactivate), assignments, trips, earnings (commission first, then driver/fleet shares; fleet-managed shows proceeds only), settlement (mode and default split, scheduled prospectively), issues, team (owner, operations, finance, viewer), CSV reports, fleet details, audit log.
+- Before verification, inviting drivers and adding vehicles are locked (the API answers `fleet_not_approved`).
+- Not yet: fleet payouts (waiting on the payout-rail decision).
+- The earlier Figma-based preview on sample data now lives at `/fleet/preview` as a design reference.
+
 ## Sanga for Business portal (`/business/portal`)
 
 A web portal for business admins on the **live Sanga Ride API**. A business is a group with `kind: business` (`/groups`), the same model the rider app uses, so the portal and the app edit the same records.
@@ -61,7 +70,7 @@ A web portal for business admins on the **live Sanga Ride API**. A business is a
 
 The Sanga Ride API and the rider and driver apps are the source of truth. When they change (a new city, document, support channel or store listing), update `src/lib/platform.ts`; when the legal documents change, run the sync script and commit the result. The site never quotes prices: the apps show the live price before anyone books.
 
-The fleet portal and the Business page demos run on sample data only. More detail: `docs/codebase-index.md` and `docs/fleet-portal.md`.
+The Business page demos and the fleet preview at `/fleet/preview` run on sample data only. More detail: `docs/codebase-index.md` and `docs/fleet-portal.md`.
 
 ## Deploy
 

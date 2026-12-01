@@ -1,3 +1,5 @@
+> **Update 2026-12-01:** this Figma-based preview moved to `/fleet/preview`. The live fleet portal on the API is at `/fleet/portal` (see README).
+
 # Fleet portal frontend
 
 Source: [Sanga Ride Figma, fleet management web app](https://www.figma.com/design/PzgrwrII0hGTJgfejMoJdU/Sanga-Ride?node-id=922-13307).

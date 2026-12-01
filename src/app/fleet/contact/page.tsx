@@ -15,7 +15,7 @@ export default function FleetContactPage() {
       primary={{ label: `Email ${companyEmail}`, href: `mailto:${companyEmail}?subject=${encodeURIComponent("Fleet partnership enquiry")}` }}
       back={{ label: "Back to Fleet", href: "/fleet" }}
     >
-      Tell us how many vehicles and drivers you manage and which city you operate in. The fleet portal opens to partners once their fleet is approved.
+      Ready to apply? Sign in to the fleet portal and apply there. Questions first? Tell us how many vehicles and drivers you manage and which city you operate in.
     </NotOpenYet>
   );
 }

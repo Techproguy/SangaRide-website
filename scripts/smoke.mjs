@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(await readFile(path.join(root, ".next/prerender-manifest.json"), "utf8"));
 const routes = Object.keys(manifest.routes).filter(route => !route.startsWith("/_") && !route.includes("[") && !/\.[a-z]+$/i.test(route));
-for (const route of ["/", "/safety", "/fleet", "/fleet/portal", "/fleet/portal/login", "/fleet/portal/settings/support/sr-202612"]) {
+for (const route of ["/", "/safety", "/fleet", "/fleet/preview", "/fleet/preview/login", "/fleet/preview/settings/support/sr-202612"]) {
   assert(routes.includes(route), `Critical route is absent from production build: ${route}`);
 }
 
@@ -42,19 +42,19 @@ try {
     const response = await fetch(`${base}${route}`, { redirect: "manual", signal: AbortSignal.timeout(15000) });
     if (route === "/fleet/apply") {
       assert.equal(response.status, 307, "Legacy fleet application must redirect");
-      assert.equal(response.headers.get("location"), "/fleet/contact");
+      assert.equal(response.headers.get("location"), "/fleet/portal");
     } else {
       assert.equal(response.status, 200, `Route failed: ${route}`);
       const html = await response.text();
       assert(html.length > 500 && !html.includes("Application error: a server-side exception"), `Invalid page response: ${route}`);
-      if (route.startsWith("/fleet/portal")) {
+      if (route.startsWith("/fleet/preview")) {
         for (const match of html.matchAll(/<a\b[^>]*\bhref="(\/fleet\/portal[^"?#]*)[^"]*"/g)) {
           assert(routes.includes(match[1]), `Broken portal link on ${route}: ${match[1]}`);
         }
       }
-      if (route === "/fleet") assert(html.includes("/fleet/contact"), "Fleet CTA must link to the partnerships contact page");
-      if (route === "/fleet/portal/login") assert(html.includes("Explore the fleet portal"), "Login must expose the explicit preview entry");
-      if (route === "/fleet/portal/settings/services") {
+      if (route === "/fleet") assert(html.includes("/fleet/portal"), "Fleet CTA must link to the fleet portal");
+      if (route === "/fleet/preview/login") assert(html.includes("Explore the fleet portal"), "Login must expose the explicit preview entry");
+      if (route === "/fleet/preview/settings/services") {
         assert(html.includes("Service Types &amp; Eligibility"), "Service eligibility screen must replace fare editing");
         assert(!html.includes("Base Price") && !html.includes("Price Type"), "Fleet service page must not expose pricing controls");
       }
@@ -62,9 +62,9 @@ try {
     checked++;
   }
 
-  const missing = await fetch(`${base}/fleet/portal/does-not-exist`, { signal: AbortSignal.timeout(15000) });
+  const missing = await fetch(`${base}/fleet/preview/does-not-exist`, { signal: AbortSignal.timeout(15000) });
   assert.equal(missing.status, 404, "Unknown portal paths must return 404");
-  for (const route of ["/fleet/portal/drivers/not-a-driver", "/fleet/portal/vehicles/rav4/not-a-tab"]) {
+  for (const route of ["/fleet/preview/drivers/not-a-driver", "/fleet/preview/vehicles/rav4/not-a-tab"]) {
     assert.equal((await fetch(`${base}${route}`, { signal: AbortSignal.timeout(15000) })).status, 404, `Invalid record path must return 404: ${route}`);
   }
   const assets = JSON.parse(await readFile(path.join(root, "src/lib/fleet-portal-assets.json"), "utf8"));
@@ -73,7 +73,7 @@ try {
     assert(file.startsWith("/images/fleet-portal/"), `Unexpected runtime asset source: ${file}`);
     assert((await stat(path.join(root, "public", file))).size > 0, `Empty asset: ${file}`);
   }
-  const portalCount = routes.filter(route => route.startsWith("/fleet/portal")).length;
+  const portalCount = routes.filter(route => route.startsWith("/fleet/preview")).length;
   console.log(`PASS: ${checked} production routes (${portalCount} fleet portal routes), Fleet CTA/redirect, unknown-route 404, and ${files.length} local assets.`);
 } finally {
   server.kill();

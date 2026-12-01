@@ -1,15 +1,13 @@
 import { notFound } from "next/navigation";
-import { FleetPortal } from "@/components/fleet-portal/FleetPortal";
-import { portalPaths, isPortalPath } from "@/lib/fleet-portal-routes";
+import { FleetPortal } from "@/components/fleet-live/FleetPortal";
+import { fleetPaths, isFleetPath } from "@/lib/fleet-live/routes";
+
 export function generateStaticParams() {
-  return portalPaths.map((path) => ({ path: path ? path.split("/") : [] }));
+  return fleetPaths.map((p) => ({ path: p ? p.split("/") : [] }));
 }
-export default async function PortalPage({
-  params,
-}: {
-  params: Promise<{ path?: string[] }>;
-}) {
+
+export default async function FleetPortalPage({ params }: { params: Promise<{ path?: string[] }> }) {
   const path = (await params).path?.join("/") ?? "";
-  if (!isPortalPath(path)) notFound();
+  if (!isFleetPath(path)) notFound();
   return <FleetPortal path={path} />;
 }

@@ -162,7 +162,7 @@ export const helpArticles: HelpArticle[] = [
     body: [
       { heading: "What every vehicle needs", text: ["In Nigeria: vehicle registration, a roadworthiness certificate and insurance. In the United States: registration, insurance and an inspection where the state requires one. Documents must be valid; the app tracks expiry dates."] },
       { heading: "Which services a vehicle can offer", text: ["Each service (such as Go, Plus, XL, Lux, Moto, Assist, deliveries and intercity) has its own vehicle checks. The driver app shows which services a driver and vehicle are eligible for."] },
-      { heading: "Fleet drivers", text: ["Drivers who drive a fleet vehicle join the fleet from the driver app. The fleet portal for managing vehicles and drivers is coming soon."] },
+      { heading: "Fleet drivers", text: ["Fleet owners invite drivers from the fleet portal, and drivers accept in the driver app. Vehicles are added and assigned in the fleet portal once Sanga has verified the fleet."] },
     ],
   },
   {
@@ -173,7 +173,7 @@ export const helpArticles: HelpArticle[] = [
     keywords: ["settlement", "dispute", "fleet", "payout", "earnings", "split"],
     body: [
       { heading: "How earnings are split", text: ["Sanga's service fee comes off each fare first. What's left is shared between the fleet and the driver under their agreement, and fleet drivers see the split in the driver app."] },
-      { heading: "Something looks wrong", text: ["Drivers can report an earnings issue from Support in the driver app. Fleet partners can email support@sangaride.com with the trips involved."] },
+      { heading: "Something looks wrong", text: ["Drivers can report an earnings issue from Support in the driver app. Fleet owners see every trip's fare, commission and split under Earnings in the fleet portal, and can email support@sangaride.com with the trips involved."] },
     ],
   },
 ];

@@ -143,7 +143,7 @@ export type AuditEvent = { id?: string; action?: string; actorUserId?: string; s
 export async function uploadDocument(file: File) {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch("/api/business/upload", { method: "POST", body: form });
+  const res = await fetch("/api/upload", { method: "POST", body: form });
   const out = await res.json().catch(() => null);
   if (!res.ok || out?.success === false) throw new ApiError(res.status, out?.code ?? "upload_failed", out?.message ?? "Upload failed. Try again.");
   const d = out?.data ?? out;
