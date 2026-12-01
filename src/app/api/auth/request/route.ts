@@ -62,5 +62,12 @@ export async function POST(request: Request) {
   const body = await res.json().catch(() => ({}));
   // Never hand a code back to the browser, even where a test environment includes one.
   if (body?.data?.otp) delete body.data.otp.code;
+  // The API only sends codes to attested apps, and to this site when it sends the edge secret
+  // (TRUSTED_EDGE_SECRET). Without it the API's reply ("update the app") makes no sense on the web.
+  const code = body?.code ?? body?.errors?.[0]?.code;
+  if (res.status === 403 && String(code).toLowerCase() === "app_check_required") {
+    console.error("auth/request: API refused with app_check_required. Is TRUSTED_EDGE_SECRET set?");
+    return fail(503, "web_sign_in_unavailable", "Signing in on the website isn't available right now. Please use the Sanga Ride app, or try again later.");
+  }
   return json(body, res.status);
 }

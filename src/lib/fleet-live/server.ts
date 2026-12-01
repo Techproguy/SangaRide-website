@@ -6,7 +6,7 @@ const f = (rest = "") => new RegExp(`^/fleets/${id}${rest}$`);
 
 export const fleetAllow: Record<string, RegExp[]> = {
   GET: [
-    /^\/fleets\/mine$/, /^\/config$/, /^\/auth\/me$/,
+    /^\/fleets\/mine$/, /^\/fleets\/document-types$/, /^\/config$/, /^\/auth\/me$/,
     f(), f("/team"), f("/audit"), f("/invites"), f("/drivers"), f(`/drivers/${id}`), f("/vehicles"), f(`/vehicles/${id}`),
     f("/assignments"), f("/settlement"), f("/earnings"), f("/overview"), f("/trips"), f(`/trips/${id}`), f("/alerts"), f("/issues"),
   ],

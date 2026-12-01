@@ -47,6 +47,7 @@ export type GroupDetail = {
 export type GroupRide = {
   id: string;
   ref: string;
+  currency?: string;
   status: string;
   kind: string;
   bookedFor: string;

@@ -103,9 +103,10 @@ export function PassengerPage() {
 
   async function confirmMatch(matches: boolean) {
     setBusy(true); setNote(null);
-    const res = await postPublic(`/public/passenger/${token}/match-check`, matches ? { matches: true } : { matches: false, reasonCode: "driver_or_vehicle_mismatch" });
+    const res = await postPublic<{ matched?: boolean; canRevealPin?: boolean; cancelled?: boolean }>(`/public/passenger/${token}/match-check`, matches ? { matches: true } : { matches: false, reasonCode: "driver_or_vehicle_mismatch" });
     if (res.error) { setNote(res.error); setBusy(false); return; }
-    if (!matches) { setMismatch(true); setBusy(false); return; }
+    if (!matches) { setMismatch(true); setBusy(false); void r.reload(); return; }
+    if (res.data?.canRevealPin === false) { setNote("Thanks. Your PIN will show here in a moment."); setBusy(false); void r.reload(); return; }
     const p = await fetchPublic<{ pin?: string; code?: string }>(`/public/passenger/${token}/pin`);
     setPin(p.data?.pin ?? p.data?.code ?? null);
     if (p.error) setNote(p.error);
@@ -119,7 +120,7 @@ export function PassengerPage() {
       if (!navigator.geolocation) return resolve(null);
       navigator.geolocation.getCurrentPosition((p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }), () => resolve(null), { timeout: 5000 });
     });
-    const res = await postPublic(`/public/passenger/${token}/sos`, { location });
+    const res = await postPublic(`/public/passenger/${token}/sos`, location ? { location } : {});
     setBusy(false); setSosOpen(false);
     if (res.error) setNote(res.error); else setSosSent(true);
   }
@@ -204,7 +205,7 @@ type DeliveryLink = {
   instructions?: string | null;
   canAddInstructions?: boolean;
   recipientVerification?: { method?: string; alsoAccepts?: string; required?: boolean; verified?: boolean };
-  proofOfDelivery?: { photoUrl?: string | null; deliveredAt?: string | null } | null;
+  proofOfDelivery?: { photoAvailable?: boolean; deliveredAt?: string | null } | null;
   expiresAt?: string | null;
 };
 const deliveryOver = (s?: string) => ["delivered", "returned", "failed"].includes(s ?? "");
@@ -234,11 +235,11 @@ export function DeliveryPage() {
 
           {!deliveryOver(d.status) && <Panel><DriverBlock driver={d.driver} location={d.driverLocation} eta={d.etaMinutes} at={r.at} /></Panel>}
 
-          {d.recipientVerification?.required && !d.recipientVerification.verified && !deliveryOver(d.status) && (
+          {d.recipientVerification && (d.recipientVerification.required || d.recipientVerification.method === "code") && !d.recipientVerification.verified && !deliveryOver(d.status) && (
             <Panel title="Hand-over">
               {d.recipientVerification.method === "code" ? (
                 code ? (
-                  <><p className="text-sm text-muted">Read this code to the driver when they hand you the package.</p><p className="mt-3 text-4xl font-extrabold tracking-[0.4em]">{code}</p></>
+                  <><p className="text-sm text-muted">{d.recipientVerification.required ? "Read this code to the driver when they hand you the package." : `If the driver asks, read them this code${d.recipientVerification.alsoAccepts === "name" ? ", or give your name" : ""}.`}</p><p className="mt-3 text-4xl font-extrabold tracking-[0.4em]">{code}</p></>
                 ) : (
                   <Button onClick={async () => { const c = await fetchPublic<{ code?: string }>(`/public/deliveries/${token}/code`); setCode(c.data?.code ?? null); if (c.error) setError(c.error); }}>Show hand-over code</Button>
                 )
@@ -267,8 +268,7 @@ export function DeliveryPage() {
           {d.status === "delivered" && (
             <Panel title="Delivered">
               <p className="text-sm text-muted">{d.proofOfDelivery?.deliveredAt ? `Handed over ${new Date(d.proofOfDelivery.deliveredAt).toLocaleString()}.` : "The package has been handed over."}</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {d.proofOfDelivery?.photoUrl && <img src={d.proofOfDelivery.photoUrl} alt="Proof of delivery" className="mt-3 max-h-72 rounded-xl object-cover" referrerPolicy="no-referrer" />}
+              {d.proofOfDelivery?.photoAvailable && <p className="mt-2 text-xs text-muted">The driver took a photo at hand-over. The sender can see it in the app.</p>}
             </Panel>
           )}
           {error && <ErrorNote error={error} />}

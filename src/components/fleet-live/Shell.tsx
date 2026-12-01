@@ -71,7 +71,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
           {fleets.length > 1 ? (
             <select aria-label="Fleet" value={fleet?.id} onChange={(e) => select(e.target.value)} className="h-10 max-w-[14rem] truncate rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold">{fleets.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
           ) : <p className="truncate text-sm font-bold">{fleet?.name}</p>}
-          <span className="ml-auto rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-muted">{fleet?.market === "US" ? "United States · USD" : "Nigeria · NGN"}</span>
+          <span className="ml-auto rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-muted">{fleet?.market === "US" ? "United States" : "Nigeria"}</span>
         </header>
         {fleet && !approved(fleet) && statusText[fleet.verificationStatus] && (
           <div className={`flex items-start gap-2 px-4 py-3 text-sm sm:px-6 ${fleet.verificationStatus === "rejected" ? "bg-red-50 text-red-900" : "bg-amber-50 text-amber-950"}`}>

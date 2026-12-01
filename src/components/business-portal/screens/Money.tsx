@@ -3,7 +3,7 @@
 import { Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { can, canManage, downloadHref, groups, type TopUp, type Transaction } from "@/lib/business-portal/api";
-import { dateTime, downloadCsv, label, money, type Market } from "@/lib/business-portal/format";
+import { amountCurrency, dateTime, downloadCsv, label, money } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Badge, Button, ComingSoon, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, portalHref, useLoad, useToast } from "../ui";
 
@@ -33,7 +33,7 @@ function WalletScreen() {
         description="The company wallet pays for business rides. Only admins can add money."
         actions={<>
           <Button variant="secondary" href={portalHref("money/statements")}>Statements</Button>
-          <Button variant="secondary" onClick={() => exportTx(items, business.name, market)} disabled={!items.length}><Download className="h-4 w-4" />Export CSV</Button>
+          <Button variant="secondary" onClick={() => exportTx(items, business.name)} disabled={!items.length}><Download className="h-4 w-4" />Export CSV</Button>
           {admin && <Button href={portalHref("money/top-up")}>Top up</Button>}
         </>}
       />
@@ -63,10 +63,10 @@ function WalletScreen() {
   );
 }
 
-function exportTx(items: Transaction[], name: string, market: Market) {
+function exportTx(items: Transaction[], name: string) {
   downloadCsv(`${name.replace(/\W+/g, "-").toLowerCase()}-wallet.csv`, [
     ["Date", "Description", "Type", "Reference", "Status", "Amount", "Currency"],
-    ...items.map((t) => [t.createdAt, t.description ?? t.title ?? "", t.type ?? t.kind ?? "", t.reference ?? "", t.status ?? "", txAmount(t), t.currency ?? (market === "US" ? "USD" : "NGN")]),
+    ...items.map((t) => [t.createdAt, t.description ?? t.title ?? "", t.type ?? t.kind ?? "", t.reference ?? "", t.status ?? "", txAmount(t), t.currency ?? amountCurrency]),
   ]);
 }
 
@@ -111,7 +111,7 @@ function TopUpScreen() {
               catch (err) { setError((err as Error).message); }
               finally { setBusy(false); }
             }}>
-              <Field label={`Amount (${market === "US" ? "USD" : "NGN"})`} hint={`At least ${money(min, market)}.`}>
+              <Field label={`Amount (${amountCurrency})`} hint={`At least ${money(min, market)}.`}>
                 <input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} />
               </Field>
               {error && <ErrorNote error={error} />}

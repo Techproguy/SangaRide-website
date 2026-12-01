@@ -93,7 +93,6 @@ export function Policies() {
 
 export function Reports() {
   const business = useBusiness();
-  const { market } = usePortal();
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [from, setFrom] = useState(() => new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10));
@@ -113,7 +112,7 @@ export function Reports() {
   async function run(kind: "rides" | "wallet" | "people") {
     setBusy(kind);
     try {
-      if (kind === "rides") exportRides(await allRides(), business.name, market);
+      if (kind === "rides") exportRides(await allRides(), business.name);
       if (kind === "wallet") {
         const res = await groups.transactions(business.id, 1, 100);
         downloadCsv(`${business.name.replace(/\W+/g, "-").toLowerCase()}-wallet.csv`, [["Date", "Description", "Type", "Reference", "Status", "Amount"], ...res.transactions.map((t) => [t.createdAt, t.description ?? t.title ?? "", t.type ?? t.kind ?? "", t.reference ?? "", t.status ?? "", t.amount])]);

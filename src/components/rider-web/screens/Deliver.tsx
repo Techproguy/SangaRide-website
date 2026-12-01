@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { PlacePicker, type Place } from "@/components/app-ui/PlacePicker";
 import { normalisePhone } from "@/components/app-ui/SignInForm";
 import { Button, ErrorNote, Field, Loading, Panel, inputClass, useLoad } from "@/components/app-ui/ui";
-import { money } from "@/lib/business-portal/format";
+import { amountCurrency, money } from "@/lib/business-portal/format";
 import { amount, rider, riderProxy } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { useRider } from "../RiderProvider";
@@ -115,7 +115,7 @@ function DeliveryForm() {
               <Field label="Type"><select value={type} onChange={(e) => setType(e.target.value)} className={inputClass}>{c.packageTypes.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></Field>
               <Field label="What is it?"><input maxLength={120} value={itemName} onChange={(e) => setItemName(e.target.value)} placeholder="e.g. Signed contract" className={inputClass} /></Field>
               <Field label="Size"><select value={size} onChange={(e) => setSize(e.target.value)} className={inputClass}>{c.sizes.map((s) => <option key={s.value} value={s.value}>{s.label} · {s.subtitle}</option>)}</select></Field>
-              <Field label={`Value (${market === "US" ? "USD" : "NGN"}, optional)`} hint="Helps us recommend the right option."><input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} /></Field>
+              <Field label={`Value (${amountCurrency}, optional)`} hint="Helps us recommend the right option."><input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} /></Field>
             </div>
             {c.prohibitedNote && <p className="mt-4 flex items-start gap-2 text-xs text-muted"><Ban className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />{c.prohibitedNote}</p>}
             {highValue && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">For items worth this much we recommend Premium Care for careful handling.</p>}

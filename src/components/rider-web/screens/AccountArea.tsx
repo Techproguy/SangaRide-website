@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { normalisePhone } from "@/components/app-ui/SignInForm";
 import { Badge, Button, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, useLoad, useToast } from "@/components/app-ui/ui";
-import { dateTime, label, money } from "@/lib/business-portal/format";
+import { amountCurrency, dateTime, label, money } from "@/lib/business-portal/format";
 import { amount, favorites, onTrip, rider, searching, siteLink, type Ride } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { companyEmail, support as supportFacts } from "@/lib/platform";
@@ -144,7 +144,7 @@ export function WalletScreen() {
               </div>
             ) : (
               <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); try { setTopUp(await rider.topUp(Number(value))); } catch (err) { toast((err as Error).message); } finally { setBusy(false); } }}>
-                <Field label={`Amount (${market === "US" ? "USD" : "NGN"})`} hint={`At least ${money(min, market)}. Paid by bank transfer.`}><input inputMode="decimal" required value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} /></Field>
+                <Field label={`Amount (${amountCurrency})`} hint={`At least ${money(min, market)}. Paid by bank transfer.`}><input inputMode="decimal" required value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} /></Field>
                 <Button type="submit" busy={busy} disabled={!(Number(value) >= min)}>Continue</Button>
               </form>
             )}

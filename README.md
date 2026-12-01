@@ -65,6 +65,8 @@ A web portal for business admins on the **live Sanga Ride API**. A business is a
 |---|---|---|
 | `SANGA_API_BASE` | `https://api-staging.sangaride.com` | Sanga Ride API the portal talks to |
 | `GOOGLE_MAPS_API_KEY` | none | Server-side key with the Places API, for address search when booking. Without it, booking offers airports only |
+| `TRUSTED_EDGE_SECRET` | none | Shared secret from the backend team (send privately). Sent as `X-Sanga-Edge-Secret` with the visitor's IP in `X-Forwarded-For`. **Required for real sign-ins:** without it the API refuses to send codes to anyone but QA numbers (App Check, board #303), and the site shows "signing in isn't available" |
+| `TRUSTED_EDGE_HEADER` | `X-Sanga-Edge-Secret` | Only if the backend renames the header |
 
 ## Keeping the site in line with the apps
 

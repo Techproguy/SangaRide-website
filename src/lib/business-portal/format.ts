@@ -1,16 +1,18 @@
-// Formatting for the Business portal. The API sends money in major units (e.g. 6150 = ₦6,150)
-// with an ISO currency; the market comes from the signed-in account's country.
+// Formatting for the portals. The API sends money in major units (e.g. 6150 = ₦6,150) with an ISO
+// `currency` next to each amount. The market (from the account's country) only sets number formatting:
+// every amount is NGN today, US accounts included (board #270), so amounts without a currency are NGN.
 
 export type Market = "NG" | "US";
 
 export const marketOf = (country?: string | null): Market => (country === "US" ? "US" : "NG");
 
 const locale = { NG: "en-NG", US: "en-US" } as const;
-const currencyOf = { NG: "NGN", US: "USD" } as const;
+/** Currency of amounts the API sends without one (all of them, today). */
+export const amountCurrency = "NGN";
 
 export function money(amount: number | null | undefined, market: Market, currency?: string) {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return "—";
-  return new Intl.NumberFormat(locale[market], { style: "currency", currency: currency ?? currencyOf[market], maximumFractionDigits: 2 }).format(amount);
+  return new Intl.NumberFormat(locale[market], { style: "currency", currency: currency || amountCurrency, maximumFractionDigits: 2 }).format(amount);
 }
 
 export function dateTime(iso: string | null | undefined, market: Market) {

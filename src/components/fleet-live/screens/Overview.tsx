@@ -8,8 +8,8 @@ import { fleetHref } from "@/lib/fleet-live/routes";
 import { useFleet, useFleetPortal } from "../FleetProvider";
 
 export function alertLink(a: Alert) {
-  const kind = a.target?.kind ?? (a.vehicleId ? "vehicle" : a.driverId ? "driver" : null);
-  const id = a.target?.id ?? a.vehicleId ?? a.driverId;
+  const kind = a.target?.kind;
+  const id = a.target?.id;
   if (kind === "vehicle" && id) return fleetHref("vehicles", { id });
   if (kind === "driver" && id) return fleetHref("drivers", { id });
   return null;
@@ -41,9 +41,9 @@ export function Overview() {
             {(alerts.data ?? []).map((a, i) => {
               const href = alertLink(a);
               return (
-                <li key={a.id ?? i} className="flex items-center gap-3 py-3">
+                <li key={`${a.type}-${a.target?.id ?? i}`} className="flex items-center gap-3 py-3">
                   <AlertTriangle className={`h-4 w-4 shrink-0 ${a.severity === "critical" || /expired/.test(a.type) ? "text-red-600" : "text-amber-600"}`} />
-                  <span className="flex-1 text-sm">{a.message ?? a.title ?? a.type.replace(/_/g, " ")}</span>
+                  <span className="flex-1 text-sm">{a.message ?? a.type.replace(/_/g, " ")}</span>
                   {href && <Button small variant="secondary" href={href}>Open</Button>}
                 </li>
               );

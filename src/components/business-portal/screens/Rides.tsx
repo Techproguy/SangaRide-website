@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { activeMembers, canManage, groups, memberName, rides as ridesApi, type GroupRide } from "@/lib/business-portal/api";
-import { dateTime, downloadCsv, label, money, type Market } from "@/lib/business-portal/format";
+import { amountCurrency, dateTime, downloadCsv, label, money, type Market } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Badge, Button, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Table, inputClass, portalHref, useLoad } from "../ui";
 
@@ -46,7 +46,7 @@ export function Rides({ scheduledOnly = false }: { scheduledOnly?: boolean }) {
         description={scheduledOnly ? "Upcoming rides booked on the business." : "Every ride booked on the business, newest first."}
         actions={<>
           {!scheduledOnly && <Button variant="secondary" href={portalHref("rides/scheduled")}>Scheduled</Button>}
-          <Button variant="secondary" onClick={() => exportRides(rows, business.name, market)} disabled={!rows.length}><Download className="h-4 w-4" />Export CSV</Button>
+          <Button variant="secondary" onClick={() => exportRides(rows, business.name)} disabled={!rows.length}><Download className="h-4 w-4" />Export CSV</Button>
           <Button href={portalHref("rides/book")}>Book a ride</Button>
         </>}
       />
@@ -100,10 +100,10 @@ export function Rides({ scheduledOnly = false }: { scheduledOnly?: boolean }) {
   );
 }
 
-export function exportRides(rows: GroupRide[], businessName: string, market: Market) {
+export function exportRides(rows: GroupRide[], businessName: string) {
   downloadCsv(`${businessName.replace(/\W+/g, "-").toLowerCase()}-rides.csv`, [
     ["Reference", "Date", "Member", "Purpose", "Pickup", "Drop-off", "Fare", "Currency", "Paid with", "Status", "Scheduled for", "Completed"],
-    ...rows.map((r) => [r.ref, r.createdAt, r.memberName ?? r.member?.name ?? "", r.purpose ?? r.business?.purpose ?? "", r.pickupAddress, r.dropoffAddress, r.fare, market === "US" ? "USD" : "NGN", r.paymentMethod, r.status, r.scheduledFor, r.completedAt]),
+    ...rows.map((r) => [r.ref, r.createdAt, r.memberName ?? r.member?.name ?? "", r.purpose ?? r.business?.purpose ?? "", r.pickupAddress, r.dropoffAddress, r.fare, r.currency ?? amountCurrency, r.paymentMethod, r.status, r.scheduledFor, r.completedAt]),
   ]);
 }
 

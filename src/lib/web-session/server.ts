@@ -63,9 +63,11 @@ export async function apiFetch(path: string, init: { method?: string; body?: str
   if (init.idempotencyKey) h["Idempotency-Key"] = init.idempotencyKey;
   // The API trusts X-Forwarded-For only alongside the shared edge secret (board #288), so its
   // per-visitor limits see the real visitor rather than this server.
-  if (init.ip && init.ip !== "unknown" && process.env.TRUSTED_EDGE_SECRET) {
-    h["X-Forwarded-For"] = init.ip;
-    h[process.env.TRUSTED_EDGE_HEADER ?? "X-Trusted-Edge-Secret"] = process.env.TRUSTED_EDGE_SECRET;
+  // The edge secret identifies this server to the API (rate limits per visitor, App Check exemption
+  // for sign-in codes, board #303). The header name defaults to the one the API uses.
+  if (process.env.TRUSTED_EDGE_SECRET) {
+    h[process.env.TRUSTED_EDGE_HEADER || "X-Sanga-Edge-Secret"] = process.env.TRUSTED_EDGE_SECRET;
+    if (init.ip && init.ip !== "unknown") h["X-Forwarded-For"] = init.ip;
   }
   try {
     return await fetch(`${API_BASE}${path}`, { method: init.method ?? "GET", headers: h, body: init.body ?? undefined, cache: "no-store", signal: AbortSignal.timeout(12_000) });

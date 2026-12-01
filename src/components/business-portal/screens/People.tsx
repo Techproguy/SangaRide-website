@@ -4,7 +4,7 @@ import { Upload, UserPlus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { activeMembers, canManage, groups, memberName, misc, pendingInvites, type Member, type OverLimitAction, type Permissions } from "@/lib/business-portal/api";
-import { dateTime, label, money, normalisePhone, type Market } from "@/lib/business-portal/format";
+import { amountCurrency, dateTime, label, money, normalisePhone, type Market } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Badge, Button, Dialog, Empty, ErrorNote, Field, PageHeader, Panel, Table, inputClass, portalHref, useLoad, useToast } from "../ui";
 
@@ -193,7 +193,7 @@ function CsvInviteDialog({ open, onClose }: { open: boolean; onClose: () => void
 
 function MemberDetail({ member }: { member: Member }) {
   const business = useBusiness();
-  const { refresh, market, me } = usePortal();
+  const { refresh, me } = usePortal();
   const toast = useToast();
   const [permissions, setPermissions] = useState<Permissions>(member.permissions);
   const [limit, setLimit] = useState(member.monthlySpendLimit === null ? "" : String(member.monthlySpendLimit));
@@ -255,7 +255,7 @@ function MemberDetail({ member }: { member: Member }) {
           </Panel>
           <Panel title="Spending">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={`Monthly limit (${market === "US" ? "USD" : "NGN"})`} hint="Leave empty for no limit.">
+              <Field label={`Monthly limit (${amountCurrency})`} hint="Leave empty for no limit.">
                 <input inputMode="decimal" value={limit} onChange={(e) => setLimit(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} />
               </Field>
               <Field label="When a ride goes over the limit">

@@ -6,9 +6,10 @@ import { useState } from "react";
 import { normalisePhone } from "@/components/app-ui/SignInForm";
 import { Badge, Button, ComingSoon, Dialog, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, useLoad, useToast } from "@/components/app-ui/ui";
 import { dateTime, label, money } from "@/lib/business-portal/format";
-import { approved, fleetCan, fleets, reportHref, type FleetRole } from "@/lib/fleet-live/api";
+import { approved, fleetCan, fleets, reportHref, type FleetRole, type IssueKind } from "@/lib/fleet-live/api";
 import { fleetHref } from "@/lib/fleet-live/routes";
 import { useFleet, useFleetPortal } from "../FleetProvider";
+import { useRoster } from "../useRoster";
 
 const assignErrors: Record<string, string> = {
   driver_not_active: "That driver isn't active in your fleet.",
@@ -26,13 +27,14 @@ export function Assignments() {
   const vehicleId = params.get("vehicleId") ?? undefined;
   const toast = useToast();
   const list = useLoad(() => fleets.assignments(fleet.id, { driverId, vehicleId }), [fleet.id, driverId, vehicleId]);
-  const drivers = useLoad(() => fleets.drivers(fleet.id, { status: "active" }).catch(() => []), [fleet.id]);
-  const vehicles = useLoad(() => fleets.vehicles(fleet.id).catch(() => []), [fleet.id]);
+  const roster = useRoster(fleet.id);
   const [d, setD] = useState(driverId ?? "");
   const [v, setV] = useState(vehicleId ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nowMs] = useState(() => Date.now());
   const manage = fleetCan(fleet.role, "manage");
+  const m = fleet.market === "US" ? "US" : "NG";
   return (
     <>
       <PageHeader title="Assignments" description="Which driver drives which vehicle. History is kept for every trip." />
@@ -41,11 +43,11 @@ export function Assignments() {
           {!approved(fleet) ? <p className="text-sm text-muted">Available once Sanga has verified your fleet.</p> : (
             <form className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={async (e) => {
               e.preventDefault(); setBusy(true); setError(null);
-              try { await fleets.assign(fleet.id, d, v); toast("Vehicle assigned"); list.reload(); }
+              try { await fleets.assign(fleet.id, d, v); toast("Vehicle assigned"); list.reload(); roster.reload(); }
               catch (err) { const code = (err as { code?: string }).code ?? ""; setError(assignErrors[code] ?? (err as Error).message); } finally { setBusy(false); }
             }}>
-              <Field label="Driver"><select required value={d} onChange={(e) => setD(e.target.value)} className={inputClass}><option value="">Choose a driver</option>{(drivers.data ?? []).map((x) => <option key={x.id} value={x.id}>{x.displayName ?? x.name ?? x.phone}</option>)}</select></Field>
-              <Field label="Vehicle"><select required value={v} onChange={(e) => setV(e.target.value)} className={inputClass}><option value="">Choose a vehicle</option>{(vehicles.data ?? []).filter((x) => x.status !== "retired").map((x) => <option key={x.id} value={x.id}>{x.plateNumber} · {x.make} {x.model}</option>)}</select></Field>
+              <Field label="Driver"><select required value={d} onChange={(e) => setD(e.target.value)} className={inputClass}><option value="">Choose a driver</option>{roster.drivers.filter((x) => x.status === "active").map((x) => <option key={x.driverId} value={x.driverId}>{x.name ?? x.phone}{x.vehicleId ? ` (has ${roster.plate(x.vehicleId)})` : ""}</option>)}</select></Field>
+              <Field label="Vehicle"><select required value={v} onChange={(e) => setV(e.target.value)} className={inputClass}><option value="">Choose a vehicle</option>{roster.vehicles.filter((x) => x.status !== "retired").map((x) => <option key={x.id} value={x.id} disabled={x.eligible === false}>{x.plateNumber} · {x.make} {x.model}{x.eligible === false ? " (documents needed)" : ""}</option>)}</select></Field>
               <Button type="submit" busy={busy} disabled={!d || !v}>Assign</Button>
               {error && <div className="sm:col-span-3"><ErrorNote error={error} /></div>}
             </form>
@@ -57,11 +59,11 @@ export function Assignments() {
           <Table head={["Driver", "Vehicle", "From", "Until", ""]} empty={<Empty title="No assignments yet" />}>
             {(list.data ?? []).map((a) => (
               <tr key={a.id}>
-                <td className="px-5 py-3 font-semibold">{a.driver?.name ?? a.driverId.slice(0, 8)}</td>
-                <td className="px-5 py-3">{a.vehicle?.plateNumber ?? a.vehicleId.slice(0, 8)}</td>
-                <td className="px-5 py-3 text-muted">{dateTime(a.startsAt, "NG")}</td>
-                <td className="px-5 py-3 text-muted">{a.endedAt ? dateTime(a.endedAt, "NG") : <Badge tone="green">Current</Badge>}</td>
-                <td className="px-5 py-3 text-right">{manage && !a.endedAt && <Button small variant="secondary" onClick={async () => { try { await fleets.endAssignment(fleet.id, a.id); toast("Assignment ended"); list.reload(); } catch (e) { toast((e as Error).message); } }}>End</Button>}</td>
+                <td className="px-5 py-3 font-semibold">{roster.driverName(a.driverId)}</td>
+                <td className="px-5 py-3">{roster.plate(a.vehicleId)}</td>
+                <td className="px-5 py-3 text-muted">{dateTime(a.startsAt, m)}</td>
+                <td className="px-5 py-3 text-muted">{a.status === "active" && (!a.endsAt || new Date(a.endsAt).getTime() > nowMs) ? <Badge tone="green">Current</Badge> : dateTime(a.endsAt, m)}</td>
+                <td className="px-5 py-3 text-right">{manage && a.status === "active" && <Button small variant="secondary" onClick={async () => { try { await fleets.endAssignment(fleet.id, a.id); toast("Assignment ended"); list.reload(); roster.reload(); } catch (e) { toast((e as Error).message); } }}>End</Button>}</td>
               </tr>
             ))}
           </Table>
@@ -73,6 +75,8 @@ export function Assignments() {
 
 // ——— Trips ———
 
+const timelineText: Record<string, string> = { requested: "Requested", accepted: "Driver accepted", driver_arrived: "Driver arrived", started: "Trip started", completed: "Completed", cancelled: "Cancelled" };
+
 export function Trips() {
   const fleet = useFleet();
   const { market } = useFleetPortal();
@@ -80,24 +84,31 @@ export function Trips() {
   const [status, setStatus] = useState("");
   const list = useLoad(() => fleets.trips(fleet.id, { status: status || undefined }), [fleet.id, status]);
   const trip = useLoad(() => (id ? fleets.trip(fleet.id, id) : Promise.resolve(null)), [fleet.id, id]);
+  const roster = useRoster(fleet.id);
   if (id) {
     return (
       <>
-        <PageHeader title={trip.data?.reference ?? trip.data?.ref ?? "Trip"} back={{ label: "Trips", href: fleetHref("trips") }} />
+        <PageHeader title={trip.data?.reference ?? "Trip"} back={{ label: "Trips", href: fleetHref("trips") }} />
         {trip.loading ? <Loading /> : trip.error || !trip.data ? <ErrorNote error={trip.error ?? "Trip not found"} /> : (
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel title="Trip">
               <dl className="grid grid-cols-[7rem_1fr] gap-y-3 text-sm">
                 <dt className="text-muted">Status</dt><dd><Badge>{label(trip.data.status)}</Badge></dd>
-                <dt className="text-muted">Driver</dt><dd>{trip.data.driver?.name ?? "—"}</dd>
-                <dt className="text-muted">Vehicle</dt><dd>{trip.data.vehicle?.plateNumber ?? "—"}</dd>
-                <dt className="text-muted">From</dt><dd>{trip.data.pickupAddress ?? "—"}</dd>
-                <dt className="text-muted">To</dt><dd>{trip.data.dropoffAddress ?? "—"}</dd>
+                <dt className="text-muted">Type</dt><dd>{label(trip.data.kind ?? "ride")}</dd>
+                <dt className="text-muted">Driver</dt><dd>{roster.driverName(trip.data.driverId)}</dd>
+                <dt className="text-muted">From</dt><dd>{trip.data.pickup?.address ?? "—"}</dd>
+                <dt className="text-muted">To</dt><dd>{trip.data.dropoff?.address ?? "—"}</dd>
                 <dt className="text-muted">Fare</dt><dd>{money(trip.data.fare ?? null, market)}</dd>
               </dl>
+              {trip.data.earnings && (
+                <dl className="mt-5 grid grid-cols-[10rem_1fr] gap-y-2 border-t border-slate-100 pt-4 text-sm">
+                  <dt className="text-muted">Sanga commission</dt><dd>{money(trip.data.earnings.sangaCommission, market)}</dd>
+                  {fleet.settlementMode === "fleet_managed" ? <><dt className="text-muted">To your fleet</dt><dd>{money(trip.data.earnings.postCommission, market)}</dd></> : <><dt className="text-muted">Driver</dt><dd>{money(trip.data.earnings.driverAmount ?? null, market)}</dd><dt className="text-muted">Your fleet</dt><dd>{money(trip.data.earnings.fleetAmount ?? null, market)}</dd></>}
+                </dl>
+              )}
             </Panel>
             <Panel title="Timeline">
-              <ol className="space-y-2 text-sm">{(trip.data.timeline ?? []).map((t) => <li key={t.key} className="flex justify-between gap-3"><span>{t.title}</span><span className="text-muted">{dateTime(t.at, market)}</span></li>)}</ol>
+              <ol className="space-y-2 text-sm">{(trip.data.timeline ?? []).map((t) => <li key={t.key} className="flex justify-between gap-3"><span>{timelineText[t.key] ?? label(t.key)}</span><span className="text-muted">{dateTime(t.at, market)}</span></li>)}</ol>
             </Panel>
           </div>
         )}
@@ -110,12 +121,11 @@ export function Trips() {
       <Panel>
         <div className="mb-4 max-w-xs"><Field label="Status"><select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}><option value="">All</option><option value="completed">Completed</option><option value="in_progress">In progress</option><option value="cancelled">Cancelled</option></select></Field></div>
         {list.loading ? <Loading /> : list.error ? <ErrorNote error={list.error} onRetry={list.reload} /> : (
-          <Table head={["Trip", "Driver", "Vehicle", "Fare", "Status", "Date"]} empty={<Empty title="No trips yet" />}>
+          <Table head={["Trip", "Driver", "Fare", "Status", "Date"]} empty={<Empty title="No trips yet" />}>
             {(list.data ?? []).map((t) => (
               <tr key={t.id} className="hover:bg-surface">
-                <td className="px-5 py-3 font-semibold"><a className="text-brand-700 hover:underline" href={fleetHref("trips", { id: t.id })}>{t.reference ?? t.ref ?? t.id.slice(0, 8)}</a></td>
-                <td className="px-5 py-3">{t.driver?.name ?? "—"}</td>
-                <td className="px-5 py-3">{t.vehicle?.plateNumber ?? "—"}</td>
+                <td className="px-5 py-3 font-semibold"><a className="text-brand-700 hover:underline" href={fleetHref("trips", { id: t.id })}>{t.reference ?? t.id.slice(0, 8)}</a>{t.kind === "delivery" && <span className="ml-2 text-xs font-normal text-muted">Delivery</span>}</td>
+                <td className="px-5 py-3">{roster.driverName(t.driverId)}</td>
                 <td className="px-5 py-3">{money(t.fare ?? null, market)}</td>
                 <td className="px-5 py-3"><Badge>{label(t.status)}</Badge></td>
                 <td className="px-5 py-3 whitespace-nowrap text-muted">{dateTime(t.completedAt ?? t.createdAt, market)}</td>
@@ -136,6 +146,7 @@ export function Earnings() {
   const [from, setFrom] = useState(() => new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10));
   const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10));
   const e = useLoad(() => fleets.earnings(fleet.id, { from: `${from}T00:00:00.000Z`, to: `${to}T23:59:59.999Z` }), [fleet.id, from, to]);
+  const roster = useRoster(fleet.id);
   if (!fleetCan(fleet.role, "money")) return <Empty title="Only owners and finance can see earnings" />;
   const t = e.data?.totals;
   const managed = fleet.settlementMode !== "fleet_managed";
@@ -156,8 +167,8 @@ export function Earnings() {
             <Table head={managed ? ["Trip", "Driver", "Fare", "Commission", "Driver", "Fleet", "State"] : ["Trip", "Driver", "Fare", "Commission", "To your fleet", "State"]} empty={<Empty title="No earnings in this period" />}>
               {(e.data?.items ?? []).map((r, i) => (
                 <tr key={r.rideId ?? i}>
-                  <td className="px-5 py-3">{r.reference ?? r.rideId?.slice(0, 8)}<span className="block text-xs text-muted">{dateTime(r.completedAt ?? r.at, market)}</span></td>
-                  <td className="px-5 py-3">{r.driver?.name ?? "—"}</td>
+                  <td className="px-5 py-3">{r.reference ?? r.rideId?.slice(0, 8)}<span className="block text-xs text-muted">{dateTime(r.completedAt, market)}</span></td>
+                  <td className="px-5 py-3">{roster.driverName(r.driverId)}</td>
                   <td className="px-5 py-3">{money(r.fare, market)}</td>
                   <td className="px-5 py-3">{money(r.sangaCommission, market)}</td>
                   {managed ? <><td className="px-5 py-3">{money(r.driverAmount ?? null, market)}</td><td className="px-5 py-3">{money(r.fleetAmount ?? null, market)}</td></> : <td className="px-5 py-3">{money(r.postCommission, market)}</td>}
@@ -235,31 +246,39 @@ export function Settlement() {
 
 // ——— Issues ———
 
-const issueSteps = ["reported", "triaged", "in_progress", "resolution_submitted", "resolved"];
+const issueSteps = ["reported", "triaged", "in_progress", "resolution_submitted", "resolved"] as const;
+const issueStepText: Record<string, string> = { reported: "Reported", triaged: "Triaged", in_progress: "In progress", resolution_submitted: "Fix submitted", resolved: "Resolved", reopen: "Reopened" };
 
 export function Issues() {
   const fleet = useFleet();
   const toast = useToast();
+  const m = fleet.market === "US" ? "US" : "NG";
   const list = useLoad(() => fleets.issues(fleet.id), [fleet.id]);
-  const vehicles = useLoad(() => fleets.vehicles(fleet.id).catch(() => []), [fleet.id]);
+  const roster = useRoster(fleet.id);
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ title: "", description: "", vehicleId: "" });
+  const blank = { kind: "incident" as IssueKind, title: "", description: "", vehicleId: "", driverId: "" };
+  const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
   const manage = fleetCan(fleet.role, "manage");
+  const move = async (issueId: string, status: "triaged" | "in_progress" | "resolution_submitted" | "resolved" | "reopen") => {
+    try { await fleets.issueStatus(fleet.id, issueId, status); toast(status === "reopen" ? "Issue reopened" : `Marked ${issueStepText[status].toLowerCase()}`); list.reload(); } catch (e) { toast((e as Error).message); }
+  };
   return (
     <>
       <PageHeader title="Issues" description="Incidents and maintenance, from reported to resolved." actions={manage ? <Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" />Report an issue</Button> : undefined} />
       <Panel>
         {list.loading ? <Loading /> : list.error ? <ErrorNote error={list.error} onRetry={list.reload} /> : (
-          <Table head={["Issue", "Status", "Opened", ""]} empty={<Empty title="No issues" />}>
+          <Table head={["Issue", "About", "Status", "Opened", ""]} empty={<Empty title="No issues" />}>
             {(list.data ?? []).map((i) => {
-              const next = issueSteps[issueSteps.indexOf(i.status) + 1];
+              const next = issueSteps[issueSteps.indexOf(i.status as (typeof issueSteps)[number]) + 1];
+              const last = i.history?.[i.history.length - 1];
               return (
                 <tr key={i.id}>
-                  <td className="px-5 py-3 font-semibold">{i.title}{i.description && <span className="block text-xs font-normal text-muted">{i.description}</span>}</td>
-                  <td className="px-5 py-3"><Badge>{label(i.status)}</Badge></td>
-                  <td className="px-5 py-3 text-muted">{dateTime(i.createdAt, "NG")}</td>
-                  <td className="px-5 py-3 text-right">{manage && (next ? <Button small variant="secondary" onClick={async () => { try { await fleets.issueStatus(fleet.id, i.id, next); list.reload(); } catch (e) { toast((e as Error).message); } }}>Mark {label(next).toLowerCase()}</Button> : <Button small variant="ghost" onClick={async () => { try { await fleets.issueStatus(fleet.id, i.id, "reopened"); list.reload(); } catch (e) { toast((e as Error).message); } }}>Reopen</Button>)}</td>
+                  <td className="px-5 py-3 font-semibold">{i.title}<span className="block text-xs font-normal text-muted">{label(i.kind ?? "incident")}{i.description ? ` · ${i.description}` : ""}</span></td>
+                  <td className="px-5 py-3 text-sm">{[i.vehicleId ? roster.plate(i.vehicleId) : null, i.driverId ? roster.driverName(i.driverId) : null].filter(Boolean).join(" · ") || "—"}</td>
+                  <td className="px-5 py-3"><Badge>{issueStepText[i.status] ?? label(i.status)}</Badge>{last?.note && <span className="mt-1 block text-xs text-muted">{last.note}</span>}</td>
+                  <td className="px-5 py-3 whitespace-nowrap text-muted">{dateTime(i.createdAt, m)}</td>
+                  <td className="px-5 py-3 text-right">{manage && (next ? <Button small variant="secondary" onClick={() => void move(i.id, next as "triaged")}>Mark {issueStepText[next].toLowerCase()}</Button> : <Button small variant="ghost" onClick={() => void move(i.id, "reopen")}>Reopen</Button>)}</td>
                 </tr>
               );
             })}
@@ -269,12 +288,16 @@ export function Issues() {
       <Dialog open={open} onClose={() => setOpen(false)} title="Report an issue">
         <form className="space-y-4" onSubmit={async (e) => {
           e.preventDefault(); setBusy(true);
-          try { await fleets.reportIssue(fleet.id, { title: f.title.trim(), description: f.description.trim() || undefined, vehicleId: f.vehicleId || undefined }); toast("Issue reported"); setF({ title: "", description: "", vehicleId: "" }); setOpen(false); list.reload(); }
+          try { await fleets.reportIssue(fleet.id, { kind: f.kind, title: f.title.trim(), description: f.description.trim() || undefined, vehicleId: f.vehicleId || undefined, driverId: f.driverId || undefined }); toast("Issue reported"); setF(blank); setOpen(false); list.reload(); }
           catch (err) { toast((err as Error).message); } finally { setBusy(false); }
         }}>
+          <Field label="Type"><select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as IssueKind })} className={inputClass}><option value="incident">Incident (accident, damage, safety)</option><option value="maintenance">Maintenance (repair, service)</option></select></Field>
           <Field label="What happened?"><input required minLength={3} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={inputClass} /></Field>
           <Field label="Details (optional)"><input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className={inputClass} /></Field>
-          <Field label="Vehicle (optional)"><select value={f.vehicleId} onChange={(e) => setF({ ...f, vehicleId: e.target.value })} className={inputClass}><option value="">None</option>{(vehicles.data ?? []).map((v) => <option key={v.id} value={v.id}>{v.plateNumber}</option>)}</select></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Vehicle (optional)"><select value={f.vehicleId} onChange={(e) => setF({ ...f, vehicleId: e.target.value })} className={inputClass}><option value="">None</option>{roster.vehicles.map((v) => <option key={v.id} value={v.id}>{v.plateNumber}</option>)}</select></Field>
+            <Field label="Driver (optional)"><select value={f.driverId} onChange={(e) => setF({ ...f, driverId: e.target.value })} className={inputClass}><option value="">None</option>{roster.drivers.map((d) => <option key={d.driverId} value={d.driverId}>{d.name ?? d.phone}</option>)}</select></Field>
+          </div>
           <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button type="submit" busy={busy} disabled={f.title.trim().length < 3}>Report</Button></div>
         </form>
       </Dialog>
@@ -356,12 +379,25 @@ export function Reports() {
 // ——— Settings (fleet details, verification, join code, audit) ———
 
 const auditText: Record<string, string> = {
-  "fleet.created": "Applied as a fleet partner", "fleet.updated": "Changed fleet details", "fleet.reviewed": "Verification reviewed",
+  "fleet.created": "Applied as a fleet partner", "fleet.updated": "Changed fleet details", "fleet.approved": "Sanga approved the fleet", "fleet.rejected": "Sanga declined the fleet", "fleet.more_info": "Sanga asked for more information", "fleet.reviewed": "Sanga reviewed the fleet",
   "team.invited": "Invited a team member", "team.updated": "Changed a team role", "team.removed": "Removed a team member",
-  "driver.invited": "Invited a driver", "driver.joined": "A driver joined", "driver.suspended": "Suspended a driver", "driver.resumed": "Resumed a driver", "driver.ended": "Ended a driver relationship",
-  "vehicle.added": "Added a vehicle", "vehicle.updated": "Changed a vehicle", "vehicle.retired": "Retired a vehicle", "vehicle.document_added": "Added a vehicle document",
+  "invite.sent": "Invited a driver", "invite.revoked": "Revoked a driver invitation", "invite.accepted": "A driver joined", "driver.joined": "A driver joined", "driver.suspended": "Suspended a driver", "driver.resumed": "Resumed a driver", "driver.ended": "Ended a driver relationship", "driver.suspend": "Suspended a driver", "driver.resume": "Resumed a driver", "driver.end": "Ended a driver relationship",
+  "vehicle.created": "Added a vehicle", "vehicle.updated": "Changed a vehicle", "vehicle.retired": "Retired a vehicle", "vehicle.reactivated": "Reactivated a vehicle", "vehicle.document_added": "Added a vehicle document",
   "assignment.created": "Assigned a vehicle", "assignment.ended": "Ended an assignment", "settlement.change_scheduled": "Scheduled a settlement change", "split.override_set": "Set a driver split", "split.override_removed": "Removed a driver split",
+  "issue.created": "Reported an issue", "issue.status": "Moved an issue",
 };
+
+function auditLine(a: { action: string; detail?: Record<string, unknown> | null }) {
+  const d = a.detail ?? {};
+  const base = auditText[a.action] ?? label(a.action.replace(/\./g, " "));
+  if (a.action === "issue.status" && typeof d.status === "string") return `Moved an issue to ${(issueStepText[d.status] ?? label(d.status)).toLowerCase()}`;
+  if (a.action === "split.override_set" && d.driverPercent !== undefined) return `${base} (${d.driverPercent}% driver / ${d.fleetPercent}% fleet)`;
+  if (a.action === "vehicle.document_added" && typeof d.type === "string") return `${base} (${label(d.type).toLowerCase()})`;
+  if ((a.action === "fleet.approved" || a.action === "fleet.rejected" || a.action === "fleet.more_info") && typeof d.note === "string" && d.note) return `${base}: ${d.note}`;
+  if (a.action.startsWith("driver.") && typeof d.reason === "string" && d.reason) return `${base}: ${d.reason}`;
+  if (a.action === "fleet.updated" && Array.isArray(d.fields)) return `${base} (${(d.fields as string[]).map((f) => label(f.replace(/([A-Z])/g, " $1")).toLowerCase()).join(", ")})`;
+  return base;
+}
 
 export function Settings({ view }: { view: "details" | "audit" }) {
   const fleet = useFleet();
@@ -410,7 +446,7 @@ export function Settings({ view }: { view: "details" | "audit" }) {
             <Table head={["When", "What"]} empty={<Empty title="Nothing recorded yet" />}>
               {(audit.data ?? []).map((a) => (
                 <tr key={a.id}><td className="px-5 py-3 whitespace-nowrap text-muted">{dateTime(a.createdAt, "NG")}</td>
-                  <td className="px-5 py-3">{auditText[a.action] ?? label(a.action.replace(/\./g, " "))}</td></tr>
+                  <td className="px-5 py-3">{auditLine(a)}</td></tr>
               ))}
             </Table>
           )}
