@@ -54,7 +54,8 @@ export function Button({ children, onClick, href, variant = "primary", type = "b
     ghost: "text-brand-700 hover:bg-brand-50",
   }[variant];
   const cls = `inline-flex ${small ? "min-h-9 px-3.5 text-[0.8rem]" : "min-h-11 px-5 text-sm"} items-center justify-center gap-2 rounded-full font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${styles}`;
-  if (href) return <Link href={href} className={cls}>{children}</Link>;
+  // Files from our API routes and external pages are plain links (downloads, payment pages).
+  if (href) return href.startsWith("/api/") || /^https?:/.test(href) ? <a href={href} className={cls}>{children}</a> : <Link href={href} className={cls}>{children}</Link>;
   return (
     <button type={type} onClick={onClick} disabled={disabled || busy} className={cls}>
       {busy && <Loader2 className="h-4 w-4 animate-spin" />}

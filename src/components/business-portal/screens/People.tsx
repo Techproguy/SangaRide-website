@@ -3,10 +3,10 @@
 import { Upload, UserPlus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { activeMembers, canManage, groups, memberName, pendingInvites, type Member, type OverLimitAction, type Permissions } from "@/lib/business-portal/api";
+import { activeMembers, canManage, groups, memberName, misc, pendingInvites, type Member, type OverLimitAction, type Permissions } from "@/lib/business-portal/api";
 import { dateTime, label, money, normalisePhone, type Market } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
-import { Badge, Button, ComingSoon, Dialog, Empty, ErrorNote, Field, PageHeader, Panel, Table, inputClass, portalHref, useToast } from "../ui";
+import { Badge, Button, Dialog, Empty, ErrorNote, Field, PageHeader, Panel, Table, inputClass, portalHref, useLoad, useToast } from "../ui";
 
 const permissionLabels: Record<keyof Permissions, { title: string; text: string }> = {
   bookRides: { title: "Book business rides", text: "Can choose the business when booking in the app." },
@@ -198,13 +198,20 @@ function MemberDetail({ member }: { member: Member }) {
   const [permissions, setPermissions] = useState<Permissions>(member.permissions);
   const [limit, setLimit] = useState(member.monthlySpendLimit === null ? "" : String(member.monthlySpendLimit));
   const [overLimit, setOverLimit] = useState<OverLimitAction>(member.overLimitAction);
-  const [role, setRole] = useState<"admin" | "member">(member.role === "member" ? "member" : "admin");
+  type EditableRole = "admin" | "booker" | "approver" | "finance" | "member";
+  const [role, setRole] = useState<EditableRole>((["admin", "booker", "approver", "finance", "member"].includes(member.role) ? member.role : member.role === "owner" ? "admin" : "member") as EditableRole);
+  const [perDay, setPerDay] = useState(member.limits?.ridesPerDay ? String(member.limits.ridesPerDay) : "");
+  const [useHours, setUseHours] = useState(Boolean(member.limits?.timeWindow));
+  const [startH, setStartH] = useState(member.limits?.timeWindow?.startHour ?? 6);
+  const [endH, setEndH] = useState(member.limits?.timeWindow?.endHour ?? 22);
+  const [types, setTypes] = useState<string[]>(member.limits?.rideTypes ?? []);
+  const classes = useLoad(() => misc.rideClasses().catch(() => []), []);
   const [title, setTitle] = useState(member.roleTitle ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isMe = member.userId === me?.id;
-  const admins = activeMembers(business).filter((m) => m.role !== "member");
-  const lastAdmin = member.role !== "member" && admins.length <= 1;
+  const admins = activeMembers(business).filter((m) => m.role === "admin" || m.role === "owner");
+  const lastAdmin = (member.role === "admin" || member.role === "owner") && admins.length <= 1;
 
   async function save() {
     setBusy(true);
@@ -215,6 +222,7 @@ function MemberDetail({ member }: { member: Member }) {
         monthlySpendLimit: limit.trim() === "" ? null : Number(limit),
         overLimitAction: overLimit,
         roleTitle: title.trim() || undefined,
+        limits: { ridesPerDay: perDay ? Number(perDay) : null, timeWindow: useHours ? { startHour: startH, endHour: endH } : null, rideTypes: types.length ? types : null },
         ...(isMe || lastAdmin ? {} : { role }),
       });
       toast("Changes saved");
@@ -257,19 +265,45 @@ function MemberDetail({ member }: { member: Member }) {
               </Field>
             </div>
           </Panel>
-          <ComingSoon title="Ride rules for this person" text="Allowed ride classes, times of day, approved places and rides per day per person are designed in the app but not stored by the Sanga Ride API yet." />
+          <Panel title="Ride rules for this person">
+            <p className="text-xs text-muted">On top of the company policy. Leave empty to follow the company policy only.</p>
+            <div className="mt-4 space-y-4">
+              <div className="max-w-xs"><Field label="Rides per day"><input inputMode="numeric" value={perDay} onChange={(e) => setPerDay(e.target.value.replace(/\D/g, "").slice(0, 3))} className={inputClass} /></Field></div>
+              <label className="flex min-h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={useHours} onChange={(e) => setUseHours(e.target.checked)} className="h-4 w-4 accent-brand-600" />Only between certain hours</label>
+              {useHours && (
+                <div className="flex flex-wrap gap-3">
+                  <Field label="From"><select value={startH} onChange={(e) => setStartH(Number(e.target.value))} className={inputClass}>{Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</select></Field>
+                  <Field label="Until"><select value={endH} onChange={(e) => setEndH(Number(e.target.value))} className={inputClass}>{Array.from({ length: 24 }, (_, h) => h + 1).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}</select></Field>
+                </div>
+              )}
+              <div>
+                <p className="text-sm font-semibold">Ride classes they can book</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(classes.data ?? []).map((c) => (
+                    <label key={c.code} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold ${types.includes(c.code) ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200"}`}>
+                      <input type="checkbox" className="sr-only" checked={types.includes(c.code)} onChange={(e) => setTypes(e.target.checked ? [...types, c.code] : types.filter((x) => x !== c.code))} />{c.name}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-muted">Approved places are still waiting on the Sanga Ride API.</p>
+            </div>
+          </Panel>
         </div>
         <div className="space-y-6">
           <Panel title="Role">
             <div className="space-y-4">
-              <Field label="Access" hint={isMe ? "You can't change your own role." : lastAdmin ? "Every business needs at least one admin." : "Admins can manage people, money and approvals."}>
-                <select value={role} disabled={isMe || lastAdmin} onChange={(e) => setRole(e.target.value as "admin" | "member")} className={inputClass}>
-                  <option value="member">Member</option>
-                  <option value="admin">Admin</option>
+              <Field label="Access" hint={isMe ? "You can't change your own role." : lastAdmin ? "Every business needs at least one admin." : undefined}>
+                <select value={role} disabled={isMe || lastAdmin} onChange={(e) => setRole(e.target.value as EditableRole)} className={inputClass}>
+                  <option value="member">Member: books their own business rides</option>
+                  <option value="booker">Booker: books for others</option>
+                  <option value="approver">Approver: reviews over-limit rides</option>
+                  <option value="finance">Finance: sees money, statements and reports</option>
+                  <option value="admin">Admin: manages everything</option>
                 </select>
               </Field>
               <Field label="Job title"><input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></Field>
-              <p className="text-xs text-muted">Booker, approver and finance roles are planned; for now admins do all three.</p>
+
             </div>
           </Panel>
           {error && <ErrorNote error={error} />}

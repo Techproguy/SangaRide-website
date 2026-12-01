@@ -4,7 +4,9 @@
 
 export type Permissions = { bookRides: boolean; bookForOthers: boolean; useWallet: boolean; viewHistory: boolean };
 export type OverLimitAction = "block" | "ask_approval" | "own_wallet";
-export type Role = "owner" | "admin" | "member";
+export type Role = "owner" | "admin" | "member" | "booker" | "approver" | "finance";
+export type Limits = { ridesPerDay?: number | null; timeWindow?: { startHour: number; endHour: number } | null; rideTypes?: string[] | null };
+export type Policy = { allowedClasses?: string[] | null; timeWindow?: { startHour: number; endHour: number } | null; ridesPerDay?: number | null };
 
 export type Member = {
   id: string;
@@ -18,6 +20,7 @@ export type Member = {
   permissions: Permissions;
   monthlySpendLimit: number | null;
   overLimitAction: OverLimitAction;
+  limits?: Limits | null;
   joinedAt?: string | null;
   invitedAt?: string | null;
   phone?: string | null;
@@ -36,7 +39,9 @@ export type GroupDetail = {
   wallet: { balance: number };
   members: Member[];
   recentRides?: GroupRide[];
-  company?: { rcNumber?: string | null; address?: string | null; policyAllowedClasses?: string[] } | null;
+  company?: { rcNumber?: string | null; address?: string | null; legalName?: string | null; taxId?: string | null; billingEmail?: string | null; policyAllowedClasses?: string[] } | null;
+  policy?: Policy | null;
+  verification?: { status?: "unverified" | "submitted" | "more_info" | "approved" | "rejected" | string; note?: string | null; reason?: string | null; submittedAt?: string | null; reviewedAt?: string | null } | null;
 };
 
 export type GroupRide = {
@@ -90,7 +95,11 @@ export const groups = {
   invite: (id: string, data: { phone: string; role?: string; relation?: string }) =>
     api<Member>(`/groups/${id}/invites`, { method: "POST", idempotent: true, body: body({ phone: data.phone, role: data.role, relation: data.relation ?? "Employee" }) }),
   cancelInvite: (id: string, inviteOrMemberId: string) => api<unknown>(`/groups/${id}/members/${inviteOrMemberId}`, { method: "DELETE" }),
-  updateMember: (id: string, memberId: string, patch: Partial<Pick<Member, "permissions" | "monthlySpendLimit" | "overLimitAction" | "roleTitle">> & { role?: "admin" | "member" }) =>
+  update: (id: string, patch: { name?: string; company?: Record<string, string | undefined>; policy?: Policy }) => api<GroupDetail>(`/groups/${id}`, { method: "PATCH", body: body(patch) }),
+  verify: (id: string, documents: string[], note?: string) => api<unknown>(`/groups/${id}/verification`, { method: "POST", idempotent: true, body: body({ documents, note: note || undefined }) }),
+  audit: (id: string) => api<unknown>(`/groups/${id}/audit`).then((d) => (Array.isArray(d) ? d : (d as { events?: unknown[]; items?: unknown[] })?.events ?? (d as { items?: unknown[] })?.items ?? []) as AuditEvent[]),
+  statement: (id: string, month: string) => api<Record<string, unknown>>(`/groups/${id}/statements/${month}`),
+  updateMember: (id: string, memberId: string, patch: Partial<Pick<Member, "permissions" | "monthlySpendLimit" | "overLimitAction" | "roleTitle" | "limits">> & { role?: Exclude<Role, "owner"> }) =>
     api<Member>(`/groups/${id}/members/${memberId}`, { method: "PATCH", body: body(patch) }),
   removeMember: (id: string, memberId: string) => api<unknown>(`/groups/${id}/members/${memberId}`, { method: "DELETE" }),
   rides: (id: string, q: { page?: number; limit?: number; status?: string; memberId?: string } = {}) => {
@@ -118,6 +127,7 @@ export const rides = {
 };
 
 export const misc = {
+  rideClasses: () => rides.classes(),
   airports: () => api<{ airports: { id: string; iata: string; name: string; city: string; coordinates: { lat: number; lng: number }; terminals: { id: string; name: string }[] }[] }>("/airports"),
   savedPlaces: () => api<unknown>("/places"),
   searchPlaces: (q: string, region: string) => request<{ places: Place[] }>(`/api/places?q=${encodeURIComponent(q)}&region=${region}`),
@@ -127,8 +137,32 @@ export const misc = {
   notificationPrefs: () => api<unknown>("/notifications/preferences"),
 };
 
+export type AuditEvent = { id?: string; action?: string; actorUserId?: string; subjectType?: string; subjectId?: string; detail?: Record<string, unknown> | null; createdAt?: string };
+
+/** Uploads a verification document; returns the reference to send with the verification. */
+export async function uploadDocument(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/business/upload", { method: "POST", body: form });
+  const out = await res.json().catch(() => null);
+  if (!res.ok || out?.success === false) throw new ApiError(res.status, out?.code ?? "upload_failed", out?.message ?? "Upload failed. Try again.");
+  const d = out?.data ?? out;
+  return (d.url ?? d.key ?? d.id) as string;
+}
+export const downloadHref = (groupId: string, file: string, query?: Record<string, string>) =>
+  `/api/business/download/groups/${groupId}/${file}${query ? `?${new URLSearchParams(query)}` : ""}`;
+
 /** Members who have joined (not pending invitations). */
 export const activeMembers = (g: GroupDetail) => g.members.filter((m) => m.status !== "invited");
 export const pendingInvites = (g: GroupDetail) => g.members.filter((m) => m.status === "invited");
 export const canManage = (g: GroupDetail) => g.me.role === "admin" || g.me.role === "owner";
+/** What each role can open in the portal (server enforces the same). */
+export const can = (g: GroupDetail, area: "people" | "approvals" | "money" | "reports" | "policies" | "settings" | "book") => {
+  const r = g.me.role;
+  if (r === "admin" || r === "owner") return true;
+  if (area === "approvals") return r === "approver";
+  if (area === "money" || area === "reports") return r === "finance";
+  if (area === "book") return r === "booker" || g.me.permissions.bookRides;
+  return false;
+};
 export const memberName = (m: Member) => m.name || [m.user?.firstName, m.user?.lastName].filter(Boolean).join(" ") || m.user?.phone || m.phone || "Invited member";

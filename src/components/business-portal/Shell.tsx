@@ -4,7 +4,7 @@ import { BarChart3, Building2, CarFront, CheckCircle2, LayoutDashboard, LifeBuoy
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/icons";
-import { canManage } from "@/lib/business-portal/api";
+import { can, canManage } from "@/lib/business-portal/api";
 import { usePortal } from "./PortalProvider";
 import { portalHref } from "./ui";
 
@@ -25,7 +25,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
   const [open, setOpen] = useState(false);
   const admin = business ? canManage(business) : false;
   const section = path.split("/")[0];
-  const items = nav.filter((n) => admin || !n.admin);
+  const items = nav.filter((n) => !n.admin || admin || (business && can(business, n.path as Parameters<typeof can>[1])));
 
   const sidebar = (
     <nav aria-label="Business portal" className="flex h-full flex-col gap-1 p-4">

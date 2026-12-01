@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { PlacePicker, type Place } from "@/components/app-ui/PlacePicker";
 import { groups, rides, type RideClass } from "@/lib/business-portal/api";
-import { label, money } from "@/lib/business-portal/format";
+import { label, money, normalisePhone } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Button, ComingSoon, ErrorNote, Field, Loading, PageHeader, Panel, inputClass, portalHref, useLoad } from "../ui";
 
@@ -31,10 +31,15 @@ export function BookRide() {
   const classes = useLoad(() => rides.classes(), []);
   const wallet = useLoad(() => groups.wallet(business.id).catch(() => null), [business.id]);
 
-  const allowed = business.company?.policyAllowedClasses;
+  const allowed = business.policy?.allowedClasses ?? business.company?.policyAllowedClasses;
+  const [guest, setGuest] = useState<{ name: string; phone: string; code: string; pendingId: string | null; passengerId: string | null }>({ name: "", phone: "", code: "", pendingId: null, passengerId: null });
+  const [guestBusy, setGuestBusy] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
   const options = (classes.data ?? []).filter((c) => c.available && (!allowed?.length || allowed.includes(c.code)));
-  const canBook = business.me.permissions.bookRides;
-  const ready = pickup && dropoff && classId && purpose.trim() && (when === "now" || at);
+  const canBook = business.me.permissions.bookRides || business.me.role === "booker";
+  const canBookForOthers = business.me.permissions.bookForOthers || ["admin", "owner", "booker"].includes(business.me.role);
+  const riding = who === "me" || (who === "guest" && Boolean(guest.passengerId));
+  const ready = riding && pickup && dropoff && classId && purpose.trim() && (when === "now" || at);
 
   // A fresh quote whenever the trip changes.
   useEffect(() => {
@@ -63,7 +68,10 @@ export function BookRide() {
         rideClassId: classId,
         pickup: point(pickup),
         dropoff: point(dropoff),
-        bookedFor: "business",
+        // A guest ride is booked for someone else and paid by the company (board #289); the guest
+        // gets the secure passenger link with Match Check and the PIN.
+        bookedFor: who === "guest" ? "other" : "business",
+        ...(who === "guest" ? { passengerId: guest.passengerId } : {}),
         business: { profileId: business.id, purpose: purpose.trim(), details: details.trim() || undefined, paymentSource: "company_wallet" },
         // The company pays from its wallet. If the wallet can't cover the quote we stop here
         // rather than turn it into a cash ride without saying so.
@@ -87,7 +95,7 @@ export function BookRide() {
         <PageHeader title={done.approval ? "Waiting for approval" : when === "now" ? "Finding your driver" : "Ride scheduled"} back={{ label: "Rides", href: portalHref("rides") }} />
         <Panel>
           <p className="text-sm text-muted">
-            {done.approval ? "This ride is over your limit, so an admin needs to approve it." : when === "now" ? "We're matching a driver now. Open the Sanga Ride app to follow the ride, check your driver and share your Trip PIN." : "Your business ride is booked. You'll get your driver's details in the Sanga Ride app before pickup."}
+            {done.approval ? "This ride is over your limit, so an admin needs to approve it." : who === "guest" ? `${guest.name} will get a text with their secure trip link: driver, vehicle, Match Check and Trip PIN.` : when === "now" ? "We're matching a driver now. Open the Sanga Ride app to follow the ride, check your driver and share your Trip PIN." : "Your business ride is booked. You'll get your driver's details in the Sanga Ride app before pickup."}
             {done.ref && <> Reference <strong className="text-ink">{done.ref}</strong>.</>}
           </p>
           <div className="mt-5 flex gap-2"><Button href={portalHref("rides")}>See rides</Button><Button variant="secondary" onClick={() => { setDone(null); setQuote(null); }}>Book another</Button></div>
@@ -109,16 +117,31 @@ export function BookRide() {
                 <button key={k} type="button" role="radio" aria-checked={who === k} onClick={() => setWho(k)} className={`min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-semibold ${who === k ? "border-brand-600 bg-brand-50 text-brand-700" : "border-slate-200 hover:border-slate-300"}`}>{t}</button>
               ))}
             </div>
-            {who !== "me" && (
-              <div className="mt-4">
-                <ComingSoon title={who === "guest" ? "Company-paid rides for guests" : "Booking for someone in the business"} text={who === "guest"
-                  ? "Your guest will get a text link with their driver, vehicle, Match Check and Trip PIN, with no app needed. The Sanga Ride API can't charge a guest's ride to the company yet, so this isn't bookable here."
-                  : "The Sanga Ride API can't book a business ride on behalf of another member yet. Members can book for themselves in the Sanga Ride app."} />
-              </div>
+            {who === "employee" && (
+              <div className="mt-4"><ComingSoon title="Booking for someone in the business" text="Booking a ride on another member's limits isn't available in the Sanga Ride API yet. Book them as a guest, or they can book for themselves in the app." /></div>
             )}
+            {who === "guest" && !canBookForOthers && <p className="mt-4 text-sm text-muted">Ask an admin to let you book for others.</p>}
+            {who === "guest" && canBookForOthers && (guest.passengerId ? (
+              <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{guest.name} is confirmed. They&apos;ll get a text with a secure trip link (driver, Match Check and Trip PIN). The company pays.</p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm text-muted">We text your guest a code to confirm their number. They don&apos;t need the app.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Guest's name"><input value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })} className={inputClass} /></Field>
+                  <Field label="Guest's phone"><input inputMode="tel" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} className={inputClass} /></Field>
+                </div>
+                {guest.pendingId && <Field label="Code they received"><input inputMode="numeric" value={guest.code} onChange={(e) => setGuest({ ...guest, code: e.target.value.replace(/\D/g, "").slice(0, 8) })} className={`${inputClass} max-w-[12rem] tracking-[0.3em]`} /></Field>}
+                {guestError && <ErrorNote error={guestError} />}
+                {guest.pendingId ? (
+                  <Button small busy={guestBusy} disabled={guest.code.length < 4} onClick={async () => { setGuestBusy(true); setGuestError(null); try { await rides.verifyPassenger(guest.pendingId!, guest.code.trim()); setGuest({ ...guest, passengerId: guest.pendingId }); } catch (e) { setGuestError((e as Error).message); } finally { setGuestBusy(false); } }}>Confirm</Button>
+                ) : (
+                  <Button small busy={guestBusy} disabled={guest.name.trim().length < 2 || guest.phone.replace(/\D/g, "").length < 7} onClick={async () => { setGuestBusy(true); setGuestError(null); try { const p = await rides.addPassenger({ fullName: guest.name.trim(), phone: normalisePhone(guest.phone, market) }); setGuest({ ...guest, pendingId: p.id }); } catch (e) { setGuestError((e as Error).message); } finally { setGuestBusy(false); } }}>Send code</Button>
+                )}
+              </div>
+            ))}
           </Panel>
 
-          {who === "me" && (
+          {riding && (
             <>
               <Panel title="2. Where?">
                 <div className="space-y-4">
@@ -157,7 +180,7 @@ export function BookRide() {
           )}
         </div>
 
-        {who === "me" && (
+        {riding && (
           <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
             <Panel title="Review">
               <dl className="space-y-2 text-sm">

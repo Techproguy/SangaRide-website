@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { canManage, groups, type Approval } from "@/lib/business-portal/api";
+import { can, groups, type Approval } from "@/lib/business-portal/api";
 import { dateTime, label, money } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Badge, Button, Empty, ErrorNote, Loading, PageHeader, Panel, useLoad, useToast } from "../ui";
@@ -13,7 +13,7 @@ export function Approvals() {
   const list = useLoad(() => groups.approvals(business.id), [business.id]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  if (!canManage(business)) return <Empty title="Only admins can review approvals" />;
+  if (!can(business, "approvals")) return <Empty title="Only admins and approvers can review approvals" />;
 
   async function answer(a: Approval, approve: boolean) {
     setBusyId(a.id);

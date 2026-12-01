@@ -2,7 +2,7 @@
 
 import { Download, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
-import { canManage, groups, type TopUp, type Transaction } from "@/lib/business-portal/api";
+import { can, canManage, downloadHref, groups, type TopUp, type Transaction } from "@/lib/business-portal/api";
 import { dateTime, downloadCsv, label, money, type Market } from "@/lib/business-portal/format";
 import { useBusiness, usePortal } from "../PortalProvider";
 import { Badge, Button, ComingSoon, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, portalHref, useLoad, useToast } from "../ui";
@@ -11,7 +11,7 @@ const txAmount = (t: Transaction) => (t.direction === "debit" || (t.type ?? t.ki
 
 export function Money({ view }: { view: "wallet" | "top-up" | "statements" }) {
   const business = useBusiness();
-  if (!canManage(business) && !business.me.permissions.useWallet) return <Empty title="You don't have access to the company wallet" text="Ask an admin of this business for access." />;
+  if (!can(business, "money") && !business.me.permissions.useWallet) return <Empty title="You don't have access to the company wallet" text="Ask an admin of this business for access." />;
   if (view === "top-up") return <TopUpScreen />;
   if (view === "statements") return <Statements />;
   return <WalletScreen />;
@@ -143,13 +143,31 @@ function safePaymentUrl(url?: string) {
 }
 
 function Statements() {
+  const business = useBusiness();
+  const { market } = usePortal();
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const stmt = useLoad(() => groups.statement(business.id, month), [business.id, month]);
+  const totals = (stmt.data?.totals ?? stmt.data?.summary ?? null) as Record<string, number> | null;
   return (
     <>
-      <PageHeader title="Statements and invoices" back={{ label: "Money", href: portalHref("money") }} />
-      <div className="space-y-4">
-        <ComingSoon title="Monthly statements" text="A monthly statement of every ride and top-up, as a document you can file. Until then, export rides and wallet transactions as CSV from Rides and Money." />
-        <ComingSoon title="Tax invoices" text="Receipts with your company's legal name, tax ID and tax lines, including Nigerian e-invoicing, are planned. Today's receipts don't include company tax details." />
-      </div>
+      <PageHeader title="Statements" description="A monthly statement of every business ride, top-up and adjustment." back={{ label: "Money", href: portalHref("money") }} />
+      <Panel>
+        <div className="flex flex-wrap items-end gap-3">
+          <Field label="Month"><input type="month" value={month} max={new Date().toISOString().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} className={inputClass} /></Field>
+          <Button variant="secondary" href={downloadHref(business.id, `statements/${month}.pdf`)}><Download className="h-4 w-4" />PDF</Button>
+          <Button variant="secondary" href={downloadHref(business.id, `statements/${month}.csv`)}><Download className="h-4 w-4" />CSV</Button>
+        </div>
+        <div className="mt-6">
+          {stmt.loading ? <Loading /> : stmt.error ? <ErrorNote error={stmt.error} onRetry={stmt.reload} /> : totals ? (
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {Object.entries(totals).filter(([, v]) => typeof v === "number").map(([k, v]) => (
+                <div key={k} className="rounded-xl bg-surface p-4"><dt className="text-xs text-muted">{label(k.replace(/([A-Z])/g, " $1").toLowerCase())}</dt><dd className="mt-1 text-lg font-bold">{/^(rides|trips|count)$|count$/i.test(k) ? v : money(v, market)}</dd></div>
+              ))}
+            </dl>
+          ) : <p className="text-sm text-muted">No statement for this month yet.</p>}
+        </div>
+      </Panel>
+      <div className="mt-6"><ComingSoon title="Tax invoices" text="Invoices with VAT and Nigerian e-invoicing are waiting on a decision about which company bills Nigerian businesses." /></div>
     </>
   );
 }
