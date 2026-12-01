@@ -7,7 +7,7 @@ import { PlacePicker, type Place } from "@/components/app-ui/PlacePicker";
 import { normalisePhone, SignInForm } from "@/components/app-ui/SignInForm";
 import { Button, ErrorNote, Field, Loading, Panel, inputClass, useLoad } from "@/components/app-ui/ui";
 import { money } from "@/lib/business-portal/format";
-import { amount, rider, riderProxy, type Estimate, type RideClass } from "@/lib/rider-web/api";
+import { amount, favorites, publicRider, rider, riderProxy, type Estimate, type RideClass } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { useRider } from "../RiderProvider";
 
@@ -22,19 +22,11 @@ export function Book() {
   if (status === "loading") return <Loading label="Opening Sanga Ride" />;
   if (status === "signed_out") {
     return (
-      <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1fr_380px]">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Book a ride</h1>
-          <p className="mt-2 text-muted">Sign in with your phone number to see prices for your trip and book. It&apos;s the same account as the Sanga Ride app.</p>
-          {(fromQuery.pickup || fromQuery.destination) && (
-            <Panel title="Your trip" className="mt-6">
-              <dl className="space-y-2 text-sm">
-                {fromQuery.pickup && <div><dt className="text-muted">From</dt><dd className="font-semibold">{fromQuery.pickup}</dd></div>}
-                {fromQuery.destination && <div><dt className="text-muted">To</dt><dd className="font-semibold">{fromQuery.destination}</dd></div>}
-              </dl>
-              <p className="mt-3 text-xs text-muted">You&apos;ll confirm the exact places after signing in.</p>
-            </Panel>
-          )}
+          <p className="mt-2 text-muted">See prices for your trip, then sign in with your phone number to book. It&apos;s the same account as the Sanga Ride app.</p>
+          <PricePlanner initial={fromQuery} />
         </div>
         <div className="rounded-[1.5rem] bg-white p-6 shadow-card">
           <SignInForm title="Sign in to continue" onSignedIn={refresh} />
@@ -45,11 +37,64 @@ export function Book() {
   return <Booking initial={fromQuery} />;
 }
 
+const draftKey = "sanga-book-draft";
+type Draft = { pickup: Place | null; dropoff: Place | null };
+const readDraft = (): Draft | null => { try { return JSON.parse(window.sessionStorage.getItem(draftKey) ?? "null"); } catch { return null; } };
+const saveDraft = (d: Draft) => { try { window.sessionStorage.setItem(draftKey, JSON.stringify(d)); } catch {} };
+
+/** Prices before signing in: public ride classes and estimates for the chosen route (nothing is stored). */
+function PricePlanner({ initial }: { initial: { pickup: string; destination: string } }) {
+  const [pickup, setPickup] = useState<Place | null>(null);
+  const [dropoff, setDropoff] = useState<Place | null>(null);
+  const [rows, setRows] = useState<{ c: RideClass; price: number | null }[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    saveDraft({ pickup, dropoff });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset prices for a new route
+    setRows(null); setError(null);
+    if (!pickup || !dropoff) return;
+    let live = true;
+    publicRider.classes(pickup).then(async (classes) => {
+      const out = await Promise.all(classes.filter((c) => c.available !== false).map(async (c) => {
+        const e = await publicRider.estimate({ rideClassId: c.id, pickup: point(pickup), dropoff: point(dropoff), pricingOption: "standard" }).catch(() => null);
+        return { c, price: e ? amount(e.total) : null };
+      }));
+      if (live) setRows(out);
+    }).catch((e: Error) => live && setError(e.message));
+    return () => { live = false; };
+  }, [pickup, dropoff]);
+  return (
+    <Panel title="Your trip" className="mt-6">
+      <div className="space-y-4">
+        <PlacePicker label="Pickup" value={pickup} onChange={setPickup} market="NG" proxyBase={riderProxy} initialQuery={initial.pickup} shortcuts={false} />
+        <PlacePicker label="Drop-off" value={dropoff} onChange={setDropoff} market="NG" proxyBase={riderProxy} initialQuery={initial.destination} shortcuts={false} />
+      </div>
+      {error && <div className="mt-4"><ErrorNote error={error} /></div>}
+      {pickup && dropoff && !rows && !error && <Loading label="Getting prices" />}
+      {rows && (
+        <ul className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-200">
+          {rows.map(({ c, price }) => (
+            <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span><span className="block text-sm font-bold">{c.name}</span><span className="block text-xs text-muted">{c.tagline}</span></span>
+              <span className="text-sm font-bold">{price === null ? "Unavailable" : money(price, "NG")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-xs text-muted">Estimated prices from Sanga Ride. Your exact price is confirmed when you book.</p>
+    </Panel>
+  );
+}
+
 function Booking({ initial }: { initial: { pickup: string; destination: string } }) {
   const router = useRouter();
   const { market } = useRider();
-  const [pickup, setPickup] = useState<Place | null>(null);
-  const [dropoff, setDropoff] = useState<Place | null>(null);
+  // Carries the route chosen before signing in.
+  const [draft] = useState<Draft | null>(() => (typeof window === "undefined" ? null : readDraft()));
+  const [pickup, setPickup] = useState<Place | null>(draft?.pickup ?? null);
+  const [dropoff, setDropoff] = useState<Place | null>(draft?.dropoff ?? null);
+  const [preferred, setPreferred] = useState("");
+  const favs = useLoad(() => favorites.list().catch(() => []), []);
   const [stops, setStops] = useState<(Place | null)[]>([]);
   const [when, setWhen] = useState<"now" | "later">("now");
   const [at, setAt] = useState("");
@@ -105,11 +150,13 @@ function Booking({ initial }: { initial: { pickup: string; destination: string }
         stops: filledStops.map(point),
         pricingOption: "standard",
         paymentMethod: payWith,
+        ...(preferred ? { preferredDriverId: preferred } : {}),
         bookedFor: who.kind === "me" ? "self" : "other",
         ...(who.kind === "other" ? { passengerId: who.passengerId } : {}),
         schedule: when === "now" ? { type: "now" } : { type: "later", scheduledFor: new Date(at).toISOString() },
         timezone: market === "US" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "Africa/Lagos",
       });
+      try { window.sessionStorage.removeItem(draftKey); } catch {}
       router.push(riderHref("trip", { id: ride.id }));
     } catch (e) {
       setError((e as Error).message);
@@ -148,6 +195,17 @@ function Booking({ initial }: { initial: { pickup: string; destination: string }
           <Panel title="Who's riding">
             <WhoPicker who={who} onChange={setWho} market={market} />
           </Panel>
+
+          {(favs.data ?? []).length > 0 && (
+            <Panel title="Favourite driver">
+              <Field label="Ask a driver you liked first" hint="They get the request a few seconds before other drivers; if they don't take it, we find someone else.">
+                <select value={preferred} onChange={(e) => setPreferred(e.target.value)} className={inputClass}>
+                  <option value="">Any nearby driver</option>
+                  {(favs.data ?? []).map((f) => <option key={f.driverId ?? f.id} value={f.driverId ?? f.id}>{f.displayName ?? f.firstName ?? "Driver"}</option>)}
+                </select>
+              </Field>
+            </Panel>
+          )}
 
           <Panel title="Choose a ride">
             {classes.loading ? <Loading /> : classes.error ? <ErrorNote error={classes.error} onRetry={classes.reload} /> : (

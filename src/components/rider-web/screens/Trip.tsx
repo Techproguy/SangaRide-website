@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Dialog, Empty, ErrorNote, Field, Loading, Panel, inputClass, useToast } from "@/components/app-ui/ui";
 import { dateTime, label, money } from "@/lib/business-portal/format";
-import { amount, onTrip, rider, searching, siteLink, vehicleLine, type Offer, type Payment, type Pin, type Ride } from "@/lib/rider-web/api";
+import { amount, favorites, onTrip, rider, searching, siteLink, vehicleLine, type Offer, type Payment, type Pin, type Ride } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { useRider } from "../RiderProvider";
 
@@ -273,13 +273,19 @@ function Completed({ ride, onDone, market }: { ride: Ride; onDone: () => Promise
   const [rated, setRated] = useState(Boolean(ride.rating));
   const [options, setOptions] = useState<{ code: string; label: string }[]>([]);
   const [busy, setBusy] = useState(false);
+  const [faved, setFaved] = useState(false);
   useEffect(() => { rider.ratingTags().then(setOptions).catch(() => null); }, []);
   return (
     <>
       <Panel title="Receipt">
         <p className="text-3xl font-extrabold">{money(ride.finalFare ?? ride.agreedFare ?? null, market)}</p>
         <p className="mt-1 text-sm text-muted">Paid with {label(ride.payment?.method ?? ride.paymentMethod)}</p>
-        <div className="mt-4"><Button small variant="secondary" href={riderHref("activity", { id: ride.id })}>View full receipt</Button></div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button small variant="secondary" href={riderHref("activity", { id: ride.id })}>View full receipt</Button>
+          {ride.driver?.id && (faved ? <span className="inline-flex min-h-9 items-center text-sm font-semibold text-emerald-700">Saved to favourites</span> : (
+            <Button small variant="ghost" onClick={async () => { try { await favorites.add(ride.driver!.id); setFaved(true); toast("Driver added to favourites"); } catch (e) { toast((e as Error).message); } }}><Star className="h-4 w-4" />Add {ride.driver.displayName ?? "driver"} to favourites</Button>
+          ))}
+        </div>
       </Panel>
       {!rated && (
         <Panel title="Rate your driver">

@@ -14,7 +14,10 @@ const reads = [
   new RegExp(`^/public/deliveries/${t}$`),
   new RegExp(`^/public/deliveries/${t}/code$`),
   /^\/public\/track\/[A-Za-z0-9_-]{4,40}$/,
+  /^\/public\/ride-classes$/,
 ];
+// Prices before sign-in (approved rule): nothing is stored, no quote is issued.
+const estimates = [/^\/public\/rides\/estimate$/, /^\/public\/deliveries\/estimate$/];
 const actions = [
   new RegExp(`^/public/passenger/${t}/(opened|match-check|sos)$`),
   new RegExp(`^/public/handoff/${t}/opened$`),
@@ -32,20 +35,26 @@ async function pass(path: string, method: string, body: string | null) {
   return json(data, res.status, { "X-Robots-Tag": "noindex" });
 }
 
-export async function GET(_request: Request, ctx: { params: Promise<{ path: string[] }> }) {
+export async function GET(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const path = await pathOf(ctx);
   if (!reads.some((re) => re.test(path))) return fail(404, "not_found", "This link isn't valid.");
   const wait = rateLimited(`public:${await clientIp()}`, 120, 60_000);
   if (wait) return fail(429, "too_many_requests", "Too many requests. Try again shortly.", { "Retry-After": String(wait) });
-  return pass(path, "GET", null);
+  // Only area coordinates are passed on (public ride classes); nothing else from the query.
+  const q = new URL(request.url).searchParams;
+  const lat = q.get("lat"), lng = q.get("lng");
+  const search = lat && lng && /^-?\d+(\.\d+)?$/.test(lat) && /^-?\d+(\.\d+)?$/.test(lng) ? `?lat=${lat}&lng=${lng}` : "";
+  return pass(`${path}${search}`, "GET", null);
 }
 
 export async function POST(request: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const blocked = await guard(request);
   if (blocked) return blocked;
   const path = await pathOf(ctx);
-  if (!actions.some((re) => re.test(path))) return fail(404, "not_found", "This link isn't valid.");
-  const wait = rateLimited(`public-action:${await clientIp()}`, 20, 60_000);
+  const isEstimate = estimates.some((re) => re.test(path));
+  if (!isEstimate && !actions.some((re) => re.test(path))) return fail(404, "not_found", "This link isn't valid.");
+  const ip = await clientIp();
+  const wait = isEstimate ? rateLimited(`public-estimate:${ip}`, 60, 60_000) || rateLimited(`public-estimate-day:${ip}`, 600, 86_400_000) : rateLimited(`public-action:${ip}`, 20, 60_000);
   if (wait) return fail(429, "too_many_requests", "Too many requests. Try again shortly.", { "Retry-After": String(wait) });
   return pass(path, "POST", (await request.text()) || "{}");
 }

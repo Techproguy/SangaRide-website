@@ -13,13 +13,15 @@ type Airport = { id: string; iata: string; name: string; city: string; coordinat
  * Pick a place: address search (server-side Google Places when a key is set), plus the signed-in
  * user's saved and recent places and the launch-city airports, fetched through `proxyBase`.
  */
-export function PlacePicker({ label, value, onChange, market, proxyBase, initialQuery = "" }: {
+export function PlacePicker({ label, value, onChange, market, proxyBase, initialQuery = "", shortcuts: showShortcuts = true }: {
   label: string;
   value: Place | null;
   onChange: (p: Place | null) => void;
   market: "NG" | "US";
   proxyBase: string;
   initialQuery?: string;
+  /** Saved places, recent trips and airports need an account; off for signed-out visitors. */
+  shortcuts?: boolean;
 }) {
   const [q, setQ] = useState(initialQuery);
   const [results, setResults] = useState<Place[]>([]);
@@ -28,6 +30,7 @@ export function PlacePicker({ label, value, onChange, market, proxyBase, initial
   const searching = q.trim().length >= 3;
 
   useEffect(() => {
+    if (!showShortcuts) return;
     let live = true;
     Promise.all([
       request<Place[]>(`${proxyBase}/places`).catch(() => []),
@@ -39,7 +42,7 @@ export function PlacePicker({ label, value, onChange, market, proxyBase, initial
       airports: airports.filter((a) => ["LOS", "ABV", "IBA"].includes(a.iata)),
     }));
     return () => { live = false; };
-  }, [proxyBase]);
+  }, [proxyBase, showShortcuts]);
 
   useEffect(() => {
     if (!searching) return;

@@ -4,9 +4,9 @@ import { ExternalLink, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { normalisePhone } from "@/components/app-ui/SignInForm";
-import { Badge, Button, ComingSoon, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, useLoad, useToast } from "@/components/app-ui/ui";
+import { Badge, Button, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Stat, Table, inputClass, useLoad, useToast } from "@/components/app-ui/ui";
 import { dateTime, label, money } from "@/lib/business-portal/format";
-import { amount, onTrip, rider, searching, siteLink, type Ride } from "@/lib/rider-web/api";
+import { amount, favorites, onTrip, rider, searching, siteLink, type Ride } from "@/lib/rider-web/api";
 import { riderHref } from "@/lib/rider-web/routes";
 import { companyEmail, support as supportFacts } from "@/lib/platform";
 import { useRider } from "../RiderProvider";
@@ -241,6 +241,7 @@ export function AccountScreen() {
   const { me, refresh, signOut } = useRider();
   const toast = useToast();
   const places = useLoad(() => rider.places(), []);
+  const favs = useLoad(() => favorites.list().catch(() => []), []);
   const [first, setFirst] = useState(me?.firstName ?? "");
   const [last, setLast] = useState(me?.lastName ?? "");
   const [email, setEmail] = useState(me?.email ?? "");
@@ -277,7 +278,21 @@ export function AccountScreen() {
               </ul>
             )}
           </Panel>
-          <ComingSoon title="Favourite drivers" text="Saving drivers you liked and asking for them again isn't available yet." />
+          <Panel title="Favourite drivers">
+            {favs.loading ? <Loading /> : (favs.data ?? []).length === 0 ? <p className="text-sm text-muted">After a trip, add a driver you liked. You can then ask for them first when you book.</p> : (
+              <ul className="divide-y divide-slate-100">
+                {(favs.data ?? []).map((f) => {
+                  const fid = f.driverId ?? f.id ?? "";
+                  return (
+                    <li key={fid} className="flex items-center gap-3 py-3">
+                      <div className="min-w-0 flex-1"><p className="font-semibold">{f.displayName ?? f.firstName ?? "Driver"}</p>{f.vehicle?.plateNumber && <p className="text-xs text-muted">{f.vehicle.plateNumber}</p>}</div>
+                      <button type="button" aria-label={`Remove ${f.displayName ?? "driver"}`} onClick={async () => { try { await favorites.remove(fid); favs.reload(); } catch (e) { toast((e as Error).message); } }} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface"><Trash2 className="h-4 w-4" /></button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
           <p className="text-xs text-muted">To close your account, contact <a href={`mailto:${companyEmail}`} className="font-semibold text-brand-700 hover:underline">{companyEmail}</a> or use the Sanga Ride app.</p>
         </div>
       </div>

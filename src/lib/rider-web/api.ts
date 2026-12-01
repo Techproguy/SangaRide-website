@@ -122,6 +122,23 @@ export const rider = {
   updateMe: (patch: { firstName?: string; lastName?: string; email?: string }) => api<Me>("/me", { method: "PATCH", body: body(patch) }),
 };
 
+/** Prices before sign-in: same reply as the signed-in estimate, without a quote. */
+async function publicCall<T>(path: string, init?: RequestInit) {
+  return request<T>(`/api/public${path}`, init);
+}
+export const publicRider = {
+  classes: (at?: { latitude: number; longitude: number }) => publicCall<unknown>(`/public/ride-classes${at ? `?lat=${at.latitude}&lng=${at.longitude}` : ""}`).then((d) => list<RideClass>(d, "classes", "rideClasses", "items")),
+  estimate: (data: unknown) => publicCall<Estimate>("/public/rides/estimate", { method: "POST", body: body(data) }),
+};
+
+export type FavoriteDriver = { driverId?: string; id?: string; displayName?: string; firstName?: string; photoUrl?: string | null; rating?: number; vehicle?: Driver["vehicle"]; addedAt?: string };
+export const favorites = {
+  // Rows are {driverId, addedAt, driver{displayName, rating, vehicle, …}}; flattened for the screens.
+  list: () => api<unknown>("/rides/favorite-drivers").then((d) => list<{ driverId?: string; addedAt?: string; driver?: Driver & { displayName?: string } } & FavoriteDriver>(d, "drivers", "favorites", "items").map((r) => ({ ...r, ...(r.driver ?? {}), driverId: r.driverId ?? r.driver?.id ?? r.id }) as FavoriteDriver)),
+  add: (driverId: string) => api<unknown>("/rides/favorite-drivers", { method: "POST", idempotent: true, body: body({ driverId }) }),
+  remove: (driverId: string) => api<unknown>(`/rides/favorite-drivers/${driverId}`, { method: "DELETE" }),
+};
+
 export const searching = (s: RideStatus) => ["searching", "checking", "sending", "requested", "scheduled", "offers"].includes(s);
 export const onTrip = (s: RideStatus) => ["accepted", "driver_arrived", "pin_verified", "in_progress", "arrived_at_dropoff", "payment_pending"].includes(s);
 export const vehicleLine = (d?: Driver | null) => {

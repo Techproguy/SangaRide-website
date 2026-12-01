@@ -20,6 +20,7 @@ export const riderAllow: Record<string, RegExp[]> = {
     /^\/issues$/, /^\/issues\/categories$/, new RegExp(`^/issues/${id}$`),
     /^\/support\/home$/, /^\/support\/contact$/,
     /^\/notifications$/, /^\/notifications\/unread-count$/,
+    /^\/rides\/favorite-drivers$/, /^\/rides\/scheduled$/,
   ],
   POST: [
     /^\/rides\/estimate$/, /^\/rides$/, /^\/deliveries\/estimate$/, /^\/deliveries\/package\/check$/,
@@ -33,7 +34,8 @@ export const riderAllow: Record<string, RegExp[]> = {
     /^\/safety\/emergency-contacts$/, new RegExp(`^/safety/emergency-contacts/${id}/(verify|resend-code)$`),
     /^\/safety\/sos$/, new RegExp(`^/safety/sos/${id}/(cancel|end|location)$`), /^\/safety\/reports$/,
     /^\/issues$/,
+    /^\/rides\/favorite-drivers$/,
   ],
   PATCH: [/^\/me$/, new RegExp(`^/places/${id}$`), new RegExp(`^/safety/emergency-contacts/${id}$`), new RegExp(`^/rides/series/${id}$`)],
-  DELETE: [ride("/share"), ride("/offers/selected"), new RegExp(`^/places/${id}$`), new RegExp(`^/safety/emergency-contacts/${id}$`), new RegExp(`^/rides/series/${id}$`)],
+  DELETE: [new RegExp(`^/rides/favorite-drivers/${id}$`), ride("/share"), ride("/offers/selected"), new RegExp(`^/places/${id}$`), new RegExp(`^/safety/emergency-contacts/${id}$`), new RegExp(`^/rides/series/${id}$`)],
 };

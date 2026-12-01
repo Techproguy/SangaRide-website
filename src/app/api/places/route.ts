@@ -1,11 +1,16 @@
 import { clientIp, fail, hasValidSession, json, rateLimited } from "@/lib/web-session/server";
 
-// Address search for booking, through Google Places (Text Search). Only for signed-in visitors with
-// a session the API confirms, and rate-limited, so nobody can spend the key from outside. Needs a
-// server-side GOOGLE_MAPS_API_KEY with the Places API enabled.
+// Address search for booking, through Google Places (Text Search). Signed-in riders (session the API
+// confirms) get normal limits; signed-out visitors get tight ones. Needs a server-side
+// GOOGLE_MAPS_API_KEY with the Places API enabled.
 export async function GET(request: Request) {
-  if (!(await hasValidSession())) return fail(401, "session_expired", "Sign in to search addresses.");
-  const wait = rateLimited(`places:${await clientIp()}`, 60, 60_000);
+  // Signed-out visitors can search too (to see prices before signing in), with much tighter
+  // limits so nobody can run up the Google bill: per visitor per minute and per day, plus a ceiling.
+  const ip = await clientIp();
+  const signedIn = await hasValidSession();
+  const wait = signedIn
+    ? rateLimited(`places:${ip}`, 60, 60_000)
+    : rateLimited(`places-anon:${ip}`, 15, 60_000) || rateLimited(`places-anon-day:${ip}`, 100, 86_400_000) || rateLimited("places-anon-all", 2000, 86_400_000);
   if (wait) return fail(429, "too_many_requests", "Slow down a little and try again.", { "Retry-After": String(wait) });
   const key = process.env.GOOGLE_MAPS_API_KEY;
   if (!key) return fail(501, "search_unavailable", "Address search isn't set up yet.");
