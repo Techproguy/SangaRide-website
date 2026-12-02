@@ -39,7 +39,7 @@ const steps = [
     short: "See the fare breakdown and track your payout status.",
     Screen: EarningsScreen,
     details: [
-      "Each trip shows the fare, any applicable commission and adjustments, and any cash or settlement balance.",
+      "Each trip shows the fare, Sanga's fee, any Boost, tips and toll refunds, and any cash balance.",
       "Trip earnings aren't the same as your payout, or your profit after running costs.",
     ],
   },

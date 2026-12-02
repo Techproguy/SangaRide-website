@@ -278,9 +278,9 @@ const serviceRows = [
     desc: "Luxurious rides for luxurious experience",
   },
   {
-    name: "Sanga Motor",
+    name: "Sanga Moto",
     image: "imgPngwingCom71",
-    desc: "Beat traffic with motorcycle rides",
+    desc: "Bike deliveries for small packages (no passenger rides)",
   },
   {
     name: "Sanga Assist",

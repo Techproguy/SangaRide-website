@@ -33,6 +33,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ sl
               <h2>{section.heading}</h2>
               {section.text?.map((t) => <p key={t}>{t}</p>)}
               {section.steps && <ol>{section.steps.map((t) => <li key={t}>{t}</li>)}</ol>}
+              {section.link && <p><Link href={section.link.href}>{section.link.label}</Link></p>}
             </section>
           ))}
           <h2>Still need help?</h2>

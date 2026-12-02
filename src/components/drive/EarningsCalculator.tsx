@@ -37,7 +37,7 @@ export function EarningsCalculator() {
         <MarketToggle label="Example market" />
       </div>
       <p className="mt-1.5 text-[0.85rem] leading-relaxed text-muted">
-        See how trip fare, a platform fee and running costs can affect what&apos;s left from a trip.
+        See how the trip fare, Sanga&apos;s fee and your running costs affect what&apos;s left from a trip.
       </p>
 
       {example ? (
@@ -86,14 +86,14 @@ function CalculatorBody({ example }: { example: CalculatorExample }) {
 
   const sliders: { field: Field; label: string; max: number; step: number; format: (n: number) => string }[] = [
     { field: "fare", label: "Trip fare (example)", max: example.max.fare, step: example.step, format: money.format },
-    { field: "feeRate", label: "Platform fee (example)", max: example.max.feeRate, step: 1, format: (n) => `${n}%` },
+    { field: "feeRate", label: "Sanga's fee", max: example.max.feeRate, step: 1, format: (n) => `${n}%` },
     { field: "fuel", label: "Estimated fuel cost", max: example.max.fuel, step: example.step, format: money.format },
     { field: "other", label: "Other operating costs", max: example.max.other, step: example.step, format: money.format },
   ];
 
   const breakdown = [
     ["Trip fare (example)", values.fare],
-    [`Platform fee (${values.feeRate}%, example)`, -fee],
+    [`Sanga's fee (${values.feeRate}%)`, -fee],
     ["Estimated fuel cost", -values.fuel],
     ["Other operating costs", -values.other],
   ] as const;
@@ -165,7 +165,7 @@ function CalculatorBody({ example }: { example: CalculatorExample }) {
         {isLoss && <p className="mt-1.5 text-[0.8rem] font-semibold text-red-700">With these costs, this example is a potential loss.</p>}
         <p className="mt-2 text-[0.75rem] leading-relaxed text-muted">
           Before taxes, depreciation, insurance, financing, idle time and other costs not listed. This is an example, not
-          a guarantee or Sanga&apos;s actual fees.
+          a guarantee. Sanga&apos;s fee on Nigerian rides is 12%.
         </p>
       </div>
 

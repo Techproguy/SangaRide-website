@@ -6,7 +6,7 @@ const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanga-ride-website.ve
 
 const pages = [
   "", "/ride", "/airport", "/intercity", "/hourly", "/deliveries", "/cities", "/drive", "/drive/apply",
-  "/business", "/fleet", "/safety", "/about", "/contact", "/accessibility", "/sign-in",
+  "/business", "/fleet", "/safety", "/fares", "/about", "/contact", "/accessibility", "/sign-in",
   "/track", "/help", "/help/articles", "/help/contact", "/help/requests", "/help/app",
   "/legal/terms", "/legal/privacy", "/legal/website-privacy", "/legal/cookies", "/legal/driver-agreement", "/legal/community-guidelines",
 ];

@@ -146,7 +146,7 @@ export const reconciliationSteps = [
   { title: "Request a ride", text: "An employee, or an admin on their behalf or for a guest, requests a business ride.", example: "Booking admin requests an airport pickup for a visiting guest." },
   { title: "Policy check", text: "Eligibility, allowed rides, spending limits and approval rules are applied.", example: "Lux is outside the guest policy, so it goes to an approver." },
   { title: "Ride fulfilled", text: "Once approved, it's booked through Sanga's dispatch. Assignment isn't instant or guaranteed.", example: "Approved, matched with a driver, guest tracks the trip." },
-  { title: "Charged to the organisation", text: "Charges go to the approved payer and billing arrangement, including failures and adjustments.", example: "Fare charged to Sales; a toll adjustment is added." },
+  { title: "Charged to the organisation", text: "Charges go to the approved payer and billing arrangement, including failures and adjustments.", example: "Fare charged to Sales, plus a toll that wasn't on the planned route." },
   { title: "Reporting", text: "Authorised finance and admin roles see trip records and reconcile spending.", example: "Finance exports October's Sales cost-centre records." },
 ];
 

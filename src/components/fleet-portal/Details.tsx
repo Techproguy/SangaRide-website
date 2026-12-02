@@ -142,7 +142,7 @@ export function VehicleDetail({
     (i) => i.fields.vehicle === record.id,
   );
   // Illustrative 40 completed trips for this vehicle in the last 30 days.
-  const split = allocation(perTrip[state.market] * 40, 1500, 2000);
+  const split = allocation(perTrip[state.market] * 40, 1200, 2000);
   const documents = [
     "Vehicle Registration",
     "Insurance Certificate",

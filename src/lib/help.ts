@@ -43,22 +43,23 @@ export type HelpArticle = {
   keywords: string[];
   popular?: boolean;
   /** Article body: short sections, each with paragraphs and/or numbered steps. */
-  body: { heading: string; text?: string[]; steps?: string[] }[];
+  body: { heading: string; text?: string[]; steps?: string[]; link?: { label: string; href: string } }[];
 };
 
 export const helpArticles: HelpArticle[] = [
   {
     slug: "charged-incorrectly",
     title: "I was charged incorrectly",
-    summary: "Check your receipt, understand the charges and ask us to review a fare.",
+    summary: "Check your receipt, understand the charges and use Review fare or fees on the trip.",
     area: "riders",
-    keywords: ["refund", "fare", "receipt", "overcharged", "payment", "charge", "wrong price"],
+    keywords: ["refund", "fare", "receipt", "overcharged", "payment", "charge", "wrong price", "review fare", "fees", "dispute", "charged twice"],
     popular: true,
     body: [
-      { heading: "Check your receipt first", text: ["Every trip and delivery has a receipt in the app, with the fare broken into lines such as the base fare, distance, time, waiting and any fees. Open Rides, choose the trip, then View receipt."] },
-      { heading: "Why a fare can change", text: ["The price you see is set before you confirm. It can change if the trip changes, for example if you add a stop, the route gets longer, or the driver waits for you. A cancellation fee can also apply if you cancel after a driver has accepted."] },
-      { heading: "Ask us to review it", steps: ["Open the trip in Rides.", "Tap Report an issue and choose the closest reason, or Other.", "Tell us what you expected to pay and what you were charged.", "Follow the report in Support, under My reports."] },
-      { heading: "If a driver asked you for extra money", text: ["Don't pay more than the app shows. Report it on the trip with Driver requested extra payment."] },
+      { heading: "Check your receipt first", text: ["Every trip and delivery has a receipt in the app, with each part of the price on its own line: base fare, distance, time, and any waiting, stops, tolls, Boost, discounts or tips. Open Rides, choose the trip, then View receipt."] },
+      { heading: "When a price can change", text: ["The price you see when you book is the price you pay. It only changes if you add a stop or change your destination (you confirm the new price first), if your driver waits past the free minutes, or if the trip crosses a toll that wasn't on the planned route. A longer route taken by the driver never costs you more."] },
+      { heading: "Ask us to review it", steps: ["Open the trip in Rides.", "Tap Review fare or fees. You can do this for 30 days after the trip.", "Choose what went wrong, such as an unfair cancellation fee, being charged twice or a wrong waiting fee, and add a note if you like.", "In Nigeria, refunds go to your Sanga wallet instantly. If you paid by card, you can choose your card instead (5–10 working days). Refunds for cash trips go to your wallet."] },
+      { heading: "What happens next", text: ["A cancellation or no-show fee that shouldn't have applied, a double charge, or a charge on a trip you paid in cash is refunded straight away. Anything else goes to our team, who reply within 24 hours. Every refund is listed on your receipt."] },
+      { heading: "If a driver asked you for extra money", text: ["Don't pay more than the app shows. Use Review fare or fees on the trip and choose The driver asked me for more money. We also treat it as a safety report."], link: { label: "See how fares work", href: "/fares" } },
     ],
   },
   {
@@ -70,9 +71,9 @@ export const helpArticles: HelpArticle[] = [
     popular: true,
     body: [
       { heading: "How to cancel", steps: ["Open your ride in the app.", "Tap Cancel and choose a reason.", "Check the notice that shows whether a fee applies, then confirm."] },
-      { heading: "When a fee applies", text: ["You can cancel for free before a driver accepts. If you cancel after a driver has accepted or arrived, a cancellation fee may apply. The app shows the exact fee before you confirm, so there are no surprises."] },
+      { heading: "When a fee applies", text: ["Cancelling is free before a driver accepts, and within 2 minutes of a driver accepting. It's also free if the driver's arrival time grows by more than 5 minutes, if the driver has hardly moved towards you 3 minutes after accepting, or if the driver cancelled or we reassigned your ride. Otherwise a cancellation fee applies, and it goes to the driver for their time. The app shows whether you'll pay, and how much, before you confirm."], link: { label: "See every fee", href: "/fares#fees" } },
       { heading: "Scheduled rides", text: ["You can cancel a scheduled ride from Rides before it starts. The app shows whether a fee applies at that point."] },
-      { heading: "Think the fee was unfair?", text: ["Report it on the trip with Report an issue, and we'll take a look."] },
+      { heading: "Think the fee was unfair?", text: ["Open the trip in Rides and tap Review fare or fees, then choose I was charged a cancellation fee unfairly. If one of the free conditions above applied, the fee is refunded straight away."] },
     ],
   },
   {
@@ -108,8 +109,9 @@ export const helpArticles: HelpArticle[] = [
     area: "riders",
     keywords: ["delivery", "package", "send", "parcel", "courier", "documents"],
     body: [
-      { heading: "Send a package", steps: ["Choose Delivery in the app.", "Add the pickup and drop-off, what you're sending and its size.", "Add the recipient's name and phone number.", "Pick Standard, Express, Priority or Premium Care and confirm the price."] },
-      { heading: "What you can't send", text: ["Weapons, drugs, cash, live animals and hazardous materials cannot be sent. For valuable or fragile items, choose Premium Care."] },
+      { heading: "Send a package", steps: ["Choose Delivery in the app.", "Add the pickup and drop-off, what you're sending and its size.", "Add the recipient's name and phone number.", "Pick Economy, Standard or Express, add Fragile care if you need it, and confirm the price."] },
+      { heading: "What you can't send", text: ["Weapons, drugs, cash, live animals and hazardous materials cannot be sent. For fragile items, add Fragile care."] },
+      { heading: "Bike or car", text: ["Small packages (under 5 kg) can go by bike. Medium and large packages go by car. If a package can't be delivered and has to come back, the return costs half the delivery fee; the app shows this before you book."], link: { label: "See delivery prices", href: "/fares#deliveries" } },
       { heading: "Handover", text: ["The driver checks the package at pickup and can photograph the handover. You can follow the delivery on the map until it's handed over."] },
     ],
   },
@@ -135,7 +137,7 @@ export const helpArticles: HelpArticle[] = [
     keywords: ["earnings", "payout", "missing", "driver", "withdraw", "withdrawal", "pay", "commission", "service fee"],
     popular: true,
     body: [
-      { heading: "See what you earned", text: ["Earnings in the driver app shows each trip's fare, Sanga's service fee, tips and incentives, and your take-home. Cash trips show the cash you collected."] },
+      { heading: "See what you earned", text: ["Earnings in the driver app shows each trip's fare, Sanga's fee, any Boost, Priority, tips and toll refunds, and your take-home. Cash trips show the cash you collected. In Nigeria, Sanga's fee is 12% on rides (10% for verified CNG cars, 0% on Assist in the launch year) and 15% on deliveries. There's no fee on Boost, Priority, tips, tolls or cancellation fees."], link: { label: "See how fares and fees work", href: "/fares#drivers" } },
       { heading: "Withdraw your earnings", steps: ["Open Earnings and tap Withdraw.", "Enter the amount, up to what's available.", "Confirm with your withdrawal PIN. The money is sent to your payout account."] },
       { heading: "Money missing?", text: ["Withdrawals can take a little while to reach your bank. If it hasn't arrived, or a trip's earnings look wrong, open Support in the driver app and report it with the trip or withdrawal."] },
     ],
@@ -161,7 +163,7 @@ export const helpArticles: HelpArticle[] = [
     keywords: ["vehicle", "documents", "eligibility", "inspection", "fleet", "insurance", "roadworthiness"],
     body: [
       { heading: "What every vehicle needs", text: ["In Nigeria: vehicle registration, a roadworthiness certificate and insurance. In the United States: registration, insurance and an inspection where the state requires one. Documents must be valid; the app tracks expiry dates."] },
-      { heading: "Which services a vehicle can offer", text: ["Each service (such as Go, Plus, XL, Lux, Moto, Assist, deliveries and intercity) has its own vehicle checks. The driver app shows which services a driver and vehicle are eligible for."] },
+      { heading: "Which services a vehicle can offer", text: ["Each service (such as Go, Plus, XL, Lux, Assist, deliveries and intercity) has its own vehicle checks. Motorcycles take bike deliveries only, not passengers. The driver app shows which services a driver and vehicle are eligible for."] },
       { heading: "Fleet drivers", text: ["Fleet owners invite drivers from the fleet portal, and drivers accept in the driver app. Vehicles are added and assigned in the fleet portal once Sanga has verified the fleet."] },
     ],
   },
@@ -172,7 +174,7 @@ export const helpArticles: HelpArticle[] = [
     area: "fleet",
     keywords: ["settlement", "dispute", "fleet", "payout", "earnings", "split"],
     body: [
-      { heading: "How earnings are split", text: ["Sanga's service fee comes off each fare first. What's left is shared between the fleet and the driver under their agreement, and fleet drivers see the split in the driver app."] },
+      { heading: "How earnings are split", text: ["Sanga's fee comes off each fare first. What's left is shared between the fleet and the driver under the split they agreed, and fleet drivers see the split in the driver app. Tips and tolls always go to the driver, never to the fleet."] },
       { heading: "Something looks wrong", text: ["Drivers can report an earnings issue from Support in the driver app. Fleet owners see every trip's fare, commission and split under Earnings in the fleet portal, and can email support@sangaride.com with the trips involved."] },
     ],
   },
@@ -197,4 +199,4 @@ export function searchArticles(query: string) {
 }
 
 /** Guided-help preview for the reference flow; the full guide lives on the article. */
-export const guidedSteps = ["Open the trip receipt", "Check each fare line", "Compare it with the price you confirmed", "Report an issue on the trip if it's still wrong"];
+export const guidedSteps = ["Open the trip receipt", "Check each fare line", "Compare it with the price you confirmed", "Tap Review fare or fees on the trip if it's still wrong"];

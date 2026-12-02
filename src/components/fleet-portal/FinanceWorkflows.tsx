@@ -22,13 +22,13 @@ import { PreviewDirectory, RecordDetail } from "./SupplyWorkflows";
 export function AllocationBreakdown() {
   const { state } = usePreview();
   const money = (n: number) => formatMoney(n, state.market);
-  const split = allocation(1000000, 1500, 2000);
+  const split = allocation(1000000, 1200, 2000);
   return (
     <Panel title="Illustrative commission-first breakdown">
       <Info>
-        Example only: 15% Sanga deduction, then a 20% fleet share of net. These
-        are not approved commercial rates. Values are minor-unit calculations in
-        one currency.
+        Example: Sanga&apos;s 12% fee on Nigerian rides, then a sample 20% fleet
+        share of what&apos;s left. Your fleet share is whatever you agree with each
+        driver. Values are minor-unit calculations in one currency.
       </Info>
       <KeyValues
         items={[
@@ -414,7 +414,7 @@ function CashWorkflow() {
   const row = state.records.requests.find(
     (r) => r.fields.type === "cash-scenario" && r.market === state.market,
   );
-  const sample = allocation(1000000, 1500, 2000);
+  const sample = allocation(1000000, 1200, 2000);
   const remaining = row ? Number(row.fields.remaining) : sample.sanga;
   function partial() {
     try {

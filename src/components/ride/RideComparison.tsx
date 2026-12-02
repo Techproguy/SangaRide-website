@@ -96,7 +96,7 @@ export function RideComparison({
   );
 }
 
-/** Mobile: two rides side by side instead of a squeezed six-column table. */
+/** Mobile: two rides side by side instead of a squeezed multi-column table. */
 function MobileComparison({ rides, selected }: { rides: Ride[]; selected: Ride }) {
   const [left, setLeft] = useState(selected.id);
   const [right, setRight] = useState(rides.find((r) => r.id !== selected.id)!.id);

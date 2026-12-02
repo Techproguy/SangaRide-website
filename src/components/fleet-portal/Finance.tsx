@@ -1130,7 +1130,7 @@ export function Reports({ path }: { path: string }) {
   // Illustrative, internally consistent figures: Sanga's fee comes off each row first (LOCK-02).
   const dailyRows = people.map((_, i) => {
     const trips = 52 - i;
-    return { trips, split: allocation(trips * perTrip[state.market], 1500, 2000) };
+    return { trips, split: allocation(trips * perTrip[state.market], 1200, 2000) };
   });
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
   // Totals are the sum of the rows so the report reconciles exactly.

@@ -626,7 +626,7 @@ export function Earnings() {
   const money = (n: number) => formatMoney(n, state.market);
   // Same illustrative rates as the breakdown panel: Sanga's fee comes off first (LOCK-02).
   const trips = useSampleTrips();
-  const split = allocation(trips.gross, 1500, 2000);
+  const split = allocation(trips.gross, 1200, 2000);
   return (
     <>
       <Header

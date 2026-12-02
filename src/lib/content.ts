@@ -23,7 +23,6 @@ export const rideMenu = {
     { label: "Sanga Plus", href: "/ride?service=plus", note: "More comfort" },
     { label: "Sanga XL", href: "/ride?service=xl", note: "For groups" },
     { label: "Sanga Lux", href: "/ride?service=lux", note: "Premium experience" },
-    { label: "Sanga Moto", href: "/ride?service=moto", note: "Beat traffic" },
     { label: "Sanga Assist", href: "/ride?service=assist", note: "Assistance-focused" },
   ],
   journeys: [
@@ -78,12 +77,6 @@ export const rides: Ride[] = [
     compare: { bestFor: "Premium travel", typicalUse: "Business & special moments", groupSize: "1–4", luggage: "Premium luggage space", availability: "Launch cities" },
   },
   {
-    id: "moto", name: "Sanga Moto", tagline: "Beat the traffic.", seats: "1–2", bags: null, feature: "Two wheels", image: "/images/car-moto.webp",
-    description: "Fast, affordable motorcycle trips through busy streets, where supported.",
-    highlights: ["Quick through busy streets", "Riders verified before their first trip", "Light luggage only", "Available where supported"],
-    compare: { bestFor: "Fast, affordable", typicalUse: "City travel", groupSize: "1–2", luggage: "Light luggage", availability: "Where supported" },
-  },
-  {
     id: "assist", name: "Sanga Assist", tagline: "Extra help, from trained drivers.", seats: "1–4", bags: "2 bags", feature: "Assistance", image: "/images/car-assist-help.webp",
     description: "For older passengers and anyone who needs a little extra help getting in, out and on their way. Not medical transport.",
     highlights: ["Drivers trained and approved by Sanga for Assist", "Vehicles checked for easy entry and space for a folding wheelchair or walker", "Tell us what help you need when you book", "Available where Sanga has switched it on"],
@@ -122,6 +115,7 @@ export const footerGroups = [
     title: "Support",
     links: [
       { label: "Help Center", href: "/help" },
+      { label: "How fares work", href: "/fares" },
       { label: "Safety", href: "/safety" },
       { label: "Terms", href: "/legal/terms" },
       { label: "Privacy", href: "/legal/privacy" },

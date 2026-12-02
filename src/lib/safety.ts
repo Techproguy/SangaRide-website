@@ -34,7 +34,7 @@ export const safetyScenarios = [
   { title: "Unexpected route or behavior", lead: "Prioritize your safety.", text: "Check the route if it is safe to do so. Use available trip-sharing and safety tools. For threatening behavior or immediate danger, contact local emergency services when you can.", urgent: false },
   { title: "Serious safety incident", lead: "Seek safety and emergency help first.", text: "For a threat, assault or immediate danger, contact local emergency services as soon as you safely can. Report to Sanga through supported channels afterward. This website cannot dispatch help.", urgent: true },
   { title: "Breakdown or roadside hazard", lead: "Stay clear of moving traffic.", text: "Move to a safe place if possible. Follow available in-app breakdown or trip-recovery instructions. For immediate danger, contact local emergency services rather than waiting for a support response.", urgent: false },
-  { title: "Payment or trip dispute", lead: "Keep it calm. Keep the records.", text: "Avoid confrontation. Keep your receipt and relevant trip details, then use the app’s available dispute or reporting route. Do not share payment details in public messages.", urgent: false },
+  { title: "Payment or trip dispute", lead: "Keep it calm. Keep the records.", text: "Avoid confrontation. Keep your receipt and relevant trip details, then use Review fare or fees on the trip for a charge, or Report an issue for anything else. Do not share payment details in public messages.", urgent: false },
 ] as const;
 
 export const safetyAudiences = [

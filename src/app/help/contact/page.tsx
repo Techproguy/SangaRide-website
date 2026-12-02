@@ -16,7 +16,7 @@ export default function HelpContactPage() {
         columns={4}
         items={[
           { icon: MessageCircle, title: "In the app", text: "Open Support to chat with our team or send a report." },
-          { icon: Headset, title: "About a trip", text: "Open the trip and tap Report an issue, so we can see exactly what happened." },
+          { icon: Headset, title: "About a trip", text: "Open the trip and tap Report an issue, or Review fare or fees for a charge, so we can see exactly what happened." },
           { icon: Mail, title: "Email", text: <a href={`mailto:${support.email}`} className="font-semibold text-brand-700 hover:underline">{support.email}</a> },
           { icon: ShieldAlert, title: "Emergencies", text: "For immediate danger, call 112 in Nigeria or 911 in the United States, or use SOS in the app." },
         ]}

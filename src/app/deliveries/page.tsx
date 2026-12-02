@@ -6,7 +6,7 @@ import { delivery } from "@/lib/platform";
 
 export const metadata: Metadata = {
   title: "Deliveries",
-  description: "Send documents and packages across the city with Sanga Ride. Choose Standard, Express, Priority or Premium Care and track the delivery in the app.",
+  description: "Send documents and packages across the city with Sanga Ride. Choose Economy, Standard or Express, by car or by bike for small packages, and track the delivery in the app.",
 };
 
 export default function DeliveriesPage() {
@@ -22,7 +22,7 @@ export default function DeliveriesPage() {
         <Link href="#how" className={secondaryButton}>How it works</Link>
       </PageHero>
 
-      <Section id="tiers" eyebrow="Options" title="Pick how it travels." intro="Each option shows its price and expected time in the app before you confirm.">
+      <Section id="tiers" eyebrow="Options" title="Pick how it travels." intro={<>Each option shows its price and expected time in the app before you confirm. <Link href="/fares#deliveries" className="font-semibold text-brand-700 underline underline-offset-2">See delivery prices</Link></>}>
         <CardGrid columns={4} items={delivery.tiers.map((t) => ({ icon: Package, title: t.label, text: t.detail }))} />
       </Section>
 
@@ -37,7 +37,7 @@ export default function DeliveriesPage() {
         </div>
         <p className="mt-6 flex max-w-2xl items-start gap-2 text-sm leading-relaxed text-muted">
           <Ban className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          {delivery.prohibited} For valuable items, the app recommends Premium Care.
+          {delivery.prohibited} For fragile items, add Fragile care. Small packages can also go by bike.
         </p>
       </Section>
 
@@ -46,7 +46,7 @@ export default function DeliveriesPage() {
           items={[
             { title: "Add the details", text: "Pickup, drop-off, what you're sending and its size." },
             { title: "Add the recipient", text: "Their name and number, so the driver can reach them." },
-            { title: "Choose an option", text: "Standard, Express, Priority or Premium Care, with the price shown first." },
+            { title: "Choose an option", text: "Economy, Standard or Express, with the price shown first." },
             { title: "Track the handover", text: "Follow the driver on the map and see when the package is handed over." },
           ]}
         />

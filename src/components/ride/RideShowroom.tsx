@@ -167,8 +167,8 @@ function RideSelector({
       aria-label="Choose a ride type"
       className={
         compact
-          ? `grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3 ${className}`
-          : `grid-cols-6 gap-2 rounded-[2rem] border border-slate-100 bg-white p-2 shadow-card ${className}`
+          ? `grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3 ${className}`
+          : `grid-cols-5 gap-2 rounded-[2rem] border border-slate-100 bg-white p-2 shadow-card ${className}`
       }
     >
       {rides.map((r) => {

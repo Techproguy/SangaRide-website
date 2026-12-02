@@ -4,7 +4,7 @@ import { RideExplorer, RideExplorerFromUrl } from "@/components/ride/RideExplore
 
 export const metadata: Metadata = {
   title: "Ride options",
-  description: "Explore and compare Sanga Go, Plus, XL, Lux, Moto and Assist, and see how fares are estimated.",
+  description: "Explore and compare Sanga Go, Plus, XL, Lux and Assist, and see how fares are worked out.",
 };
 
 export default function RidePage() {

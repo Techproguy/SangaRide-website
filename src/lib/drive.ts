@@ -1,5 +1,5 @@
-// Drive page copy and configuration. Everything here is illustrative or pending approval
-// (Drive page spec v1.0, §14): no fee, requirement or support promise below is Sanga policy yet.
+// Drive page copy and configuration. Sanga's fee (12% on Nigerian rides) is approved policy (board
+// #383, 2 Dec 2026; published on /fares). Fares and running costs in the calculator are examples.
 
 import type { CountryCode } from "./content";
 
@@ -10,7 +10,7 @@ export type CalculatorExample = {
   locale: string;
   currency: string;
   fare: number;
-  /** Whole percent, e.g. 15 for 15%. */
+  /** Sanga's fee, whole percent (12 = Sanga's fee on Nigerian rides, lib/fares.ts). */
   feeRate: number;
   fuel: number;
   other: number;
@@ -20,7 +20,7 @@ export type CalculatorExample = {
 };
 
 /**
- * Educational examples only. A market without an approved example shows an unavailable state —
+ * Example fares and costs. A market without an approved example shows an unavailable state —
  * never convert the Nigerian figures into another currency.
  */
 export const calculatorExamples: Record<CountryCode, CalculatorExample | null> = {
@@ -28,7 +28,7 @@ export const calculatorExamples: Record<CountryCode, CalculatorExample | null> =
     locale: "en-NG",
     currency: "NGN",
     fare: 6000,
-    feeRate: 15,
+    feeRate: 12,
     fuel: 1800,
     other: 500,
     max: { fare: 30000, feeRate: 40, fuel: 15000, other: 10000 },
@@ -59,7 +59,7 @@ export const requirementsByMarket: Record<CountryCode, { summary: string; items:
   },
 };
 
-export const driveFaqs = [
+export const driveFaqs: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
     q: "What documents do I need?",
     a: "It depends on your country, state and city. You'll see the exact list for your location when you start an application, and the requirements section above shows what's usually involved.",
@@ -70,7 +70,8 @@ export const driveFaqs = [
   },
   {
     q: "How are fees and payouts calculated?",
-    a: "Your trip summary in the driver app shows the fare, any applicable commission, adjustments and payout status. The calculator on this page is an example only and doesn't reflect Sanga's fees.",
+    a: "In Nigeria, Sanga's fee is 12% of the fare on rides (10% for verified CNG cars, 0% on Assist in the launch year) and 15% on deliveries. There's no fee on Boost, Priority, tips, tolls or cancellation fees. Every trip in the driver app shows the full breakdown and your payout status, and we give at least 30 days' notice before raising any fee.",
+    link: { label: "See how fares and fees work", href: "/fares#drivers" },
   },
   {
     q: "How do I see trip details before accepting?",
@@ -78,7 +79,7 @@ export const driveFaqs = [
   },
   {
     q: "What if fuel prices rise?",
-    a: "Fuel and other running costs are yours to manage. Use the calculator to try different fuel costs and see how they change the example.",
+    a: "In Nigeria, Fuel Pulse moves the per-km rates a little when pump prices in your city change by 5% or more for a week, so fares follow fuel costs. Other running costs are yours to manage; use the calculator to try different fuel costs.",
   },
   {
     q: "How do I report an incident?",

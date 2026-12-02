@@ -211,7 +211,7 @@ function Settlements({ demo, market }: { demo: FleetDemo; market: CountryCode })
           <caption className="sr-only">Example trip allocations, demo data</caption>
           <thead className="bg-surface text-[0.7rem] text-muted">
             <tr>
-              {["Trip", "Fare", `Platform (${example.platformRate}%)`, `Fleet (${example.fleetRate}%)`, "Driver", "State"].map((h) => (
+              {["Trip", "Fare", `Sanga fee (${example.platformRate}%)`, `Fleet (${example.fleetRate}%)`, "Driver", "State"].map((h) => (
                 <th key={h} scope="col" className="px-3 py-2 font-semibold">
                   {h}
                 </th>

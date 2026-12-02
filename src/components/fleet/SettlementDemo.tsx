@@ -26,8 +26,8 @@ export function SettlementDemo() {
               See how a trip&apos;s fare is allocated.
             </h2>
             <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
-              Sanga&apos;s platform commission comes off first. What&apos;s left is split between the fleet and the
-              driver under the terms that applied to that trip.
+              Sanga&apos;s fee comes off first: 12% on rides in Nigeria. What&apos;s left is split between the fleet and
+              the driver under the split they agreed. Tips and tolls always go to the driver.
             </p>
             <dl className="mt-8 space-y-4 text-[0.88rem]">
               {[
@@ -86,21 +86,21 @@ function Breakdown({ market, example }: { market: CountryCode; example: Settleme
 
   const lines = [
     { label: "Example fare", value: a.platform + a.post, bar: "bg-navy-800", width: "100%" },
-    { label: `Platform commission (${v.platformRate}%)`, value: a.platform, bar: "bg-slate-400", width: pct(a.platform) },
-    { label: "Post-platform amount", value: a.post, bar: "bg-brand-200", width: pct(a.post) },
-    { label: `Fleet share (${v.fleetRate}% of post-platform)`, value: a.fleet, bar: "bg-brand-600", width: pct(a.fleet) },
+    { label: `Sanga's fee (${v.platformRate}%)`, value: a.platform, bar: "bg-slate-400", width: pct(a.platform) },
+    { label: "After Sanga's fee", value: a.post, bar: "bg-brand-200", width: pct(a.post) },
+    { label: `Fleet share (${v.fleetRate}% of what's left)`, value: a.fleet, bar: "bg-brand-600", width: pct(a.fleet) },
     { label: "Driver share", value: a.driver, bar: "bg-emerald-500", width: pct(a.driver) },
   ];
 
   return (
     <>
       <p className="mt-1 text-[0.8rem] text-muted">
-        {countries[market].name} · {example.currency}. Educational example — not Sanga&apos;s rates or live
-        terms.
+        {countries[market].name} · {example.currency}. Sanga&apos;s fee on rides in Nigeria is 12%; the fare and
+        fleet share are examples.
       </p>
       <div className="mt-5 space-y-4">
         <SliderField id={`${id}-fare`} label="Example fare" value={v.fare} max={example.max.fare} step={example.step} unit={example.currency} display={money(v.fare)} onChange={set("fare")} />
-        <SliderField id={`${id}-platform`} label="Platform commission (example)" value={v.platformRate} max={example.max.platformRate} step={1} unit="%" display={`${v.platformRate}%`} onChange={(n) => set("platformRate")(Math.min(n, 100))} />
+        <SliderField id={`${id}-platform`} label="Sanga's fee" value={v.platformRate} max={example.max.platformRate} step={1} unit="%" display={`${v.platformRate}%`} onChange={(n) => set("platformRate")(Math.min(n, 100))} />
         <SliderField id={`${id}-fleet`} label="Fleet share of post-platform (example)" value={v.fleetRate} max={example.max.fleetRate} step={1} unit="%" display={`${v.fleetRate}%`} onChange={(n) => set("fleetRate")(Math.min(n, 100))} />
       </div>
 

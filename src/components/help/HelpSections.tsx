@@ -201,7 +201,7 @@ export function GuidedHelpAndRequests() {
           <p className="eyebrow text-brand-600">Guided help</p>
           <h2 className="mt-3 text-[1.75rem] leading-tight font-extrabold tracking-[-0.03em]">Unexpected charge on my trip?</h2>
           <p className="mt-2 max-w-md text-[0.92rem] leading-relaxed text-muted">
-            Review your receipt, check the charges and request a fare review if you still need one.
+            Review your receipt, check the charges and use Review fare or fees on the trip if you still need to.
           </p>
           <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {guidedSteps.map((s, i) => (
@@ -213,12 +213,20 @@ export function GuidedHelpAndRequests() {
               </li>
             ))}
           </ol>
-          <Link
-            href={articlePath("charged-incorrectly")}
-            className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-brand-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-700"
-          >
-            View step-by-step guide <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href={articlePath("charged-incorrectly")}
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-600 px-6 text-sm font-semibold text-white transition hover:bg-brand-700"
+            >
+              View step-by-step guide <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/fares"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-sm font-semibold transition hover:border-ink"
+            >
+              How fares work
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-col rounded-[2rem] border border-slate-100 p-7 sm:p-10">

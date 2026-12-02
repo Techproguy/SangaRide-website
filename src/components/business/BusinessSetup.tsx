@@ -78,7 +78,7 @@ export function Spending() {
                 <dd className="font-semibold tabular-nums">{money(trip.cost)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted">Airport toll (adjustment)</dt>
+                <dt className="text-muted">Toll (not on the planned route)</dt>
                 <dd className="font-semibold tabular-nums">{money(demo.tollAdjustment)}</dd>
               </div>
               <div className="flex items-center justify-between border-t border-slate-100 pt-2 font-bold">

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 // Conceptual driver app states for the walkthrough, built in code rather than generated images.
 // Replace with approved, redacted driver app screenshots before publication (spec §4, §14.4).
-// One consistent sample: ₦6,000 fare, 15% example fee (₦900), ₦5,100 trip earnings.
+// One consistent sample: ₦6,000 fare, Sanga's 12% fee on Nigerian rides (₦720), ₦5,280 trip earnings.
 
 export function PhoneFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -143,8 +143,8 @@ export function NavigateScreen() {
 export function EarningsScreen() {
   const rows = [
     ["Trip fare", "₦6,000"],
-    ["Platform fee (example)", "−₦900"],
-    ["Adjustments", "₦0"],
+    ["Sanga fee (12%)", "−₦720"],
+    ["Tip", "₦0"],
   ];
   return (
     <>
@@ -164,7 +164,7 @@ export function EarningsScreen() {
           ))}
           <div className="flex justify-between border-t border-slate-100 pt-1.5 font-bold">
             <dt>Trip earnings</dt>
-            <dd>₦5,100</dd>
+            <dd>₦5,280</dd>
           </div>
         </dl>
         <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[0.55rem] font-semibold text-amber-800">

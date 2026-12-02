@@ -4,8 +4,9 @@
 // Source: the Sanga Ride API (`/config`, `/zones`, `/airports`, `/ride-classes`, `/deliveries/config`,
 // `/support/home`, `/safety/center`) and the rider and driver apps, read on 30 November 2026, plus the
 // public App Store and Google Play listings checked the same day. The API is the source of truth;
-// when it changes, update this file rather than individual pages. Prices are deliberately absent: the
-// apps show the live fare before anyone books, so the website never quotes one.
+// when it changes, update this file rather than individual pages. Prices are deliberately absent here:
+// published rates live in lib/fares.ts (the "How fares work" page), and the apps show the price for a
+// route before anyone books.
 
 import type { CountryCode } from "./content";
 
@@ -118,11 +119,12 @@ export const delivery = {
     { label: "Medium", detail: "5–20 kg" },
     { label: "Large", detail: "More than 20 kg" },
   ],
+  /** Speed options (board #382); Fragile care is an add-on, and bikes take small packages only. */
   tiers: [
-    { label: "Standard", detail: "Reliable and affordable delivery" },
-    { label: "Express", detail: "Faster delivery for urgent items" },
-    { label: "Priority", detail: "Picked up first and delivered fastest" },
-    { label: "Premium Care", detail: "For high-value or fragile items" },
+    { label: "Economy", detail: "Delivered the same day, for less" },
+    { label: "Standard", detail: "Delivered in 3–6 hours" },
+    { label: "Express", detail: "Delivered in 1–2 hours" },
+    { label: "Fragile care", detail: "Add extra care for fragile items" },
   ],
   prohibited: "Weapons, drugs, cash, live animals and hazardous materials cannot be sent.",
 };

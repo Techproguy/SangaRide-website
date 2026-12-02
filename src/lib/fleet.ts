@@ -19,13 +19,13 @@ export type SettlementExample = {
   step: number;
 };
 
-/** Educational only — not approved rates. Markets without an example show an unavailable state. */
+/** Sanga's fee is the approved 12% on Nigerian rides (lib/fares.ts); fare and fleet share are examples. Markets without an example show an unavailable state. */
 export const settlementExamples: Record<CountryCode, SettlementExample | null> = {
   NG: {
     locale: "en-NG",
     currency: "NGN",
     fare: 10000,
-    platformRate: 15,
+    platformRate: 12,
     fleetRate: 30,
     max: { fare: 50000, platformRate: 40, fleetRate: 80 },
     step: 100,

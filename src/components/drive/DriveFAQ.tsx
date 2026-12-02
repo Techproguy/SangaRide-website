@@ -23,14 +23,24 @@ export function DriveFAQ() {
             </p>
           </div>
           <ul className="divide-y divide-slate-100 border-y border-slate-100">
-            {driveFaqs.map(({ q, a }) => (
+            {driveFaqs.map(({ q, a, link }) => (
               <li key={q}>
                 <details className="group">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[0.95rem] font-bold [&::-webkit-details-marker]:hidden">
                     {q}
                     <ChevronDown className="h-5 w-5 shrink-0 text-muted transition group-open:rotate-180" aria-hidden="true" />
                   </summary>
-                  <p className="max-w-2xl pb-5 text-[0.9rem] leading-relaxed text-muted">{a}</p>
+                  <p className="max-w-2xl pb-5 text-[0.9rem] leading-relaxed text-muted">
+                    {a}
+                    {link && (
+                      <>
+                        {" "}
+                        <Link href={link.href} className="font-semibold text-brand-600 underline-offset-2 hover:underline">
+                          {link.label}
+                        </Link>
+                      </>
+                    )}
+                  </p>
                 </details>
               </li>
             ))}
