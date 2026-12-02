@@ -70,7 +70,9 @@ export type Transaction = { id: string; type?: string; kind?: string; direction?
 export type TopUp = { id: string; status: string; amount?: number; method?: string; reference?: string; instructions?: string; authorizationUrl?: string; expiresAt?: string; createdAt?: string; action?: { type?: string; message?: string } };
 export type Approval = { id: string; status: string; amount?: number; fare?: number; memberName?: string; member?: { id: string; name: string }; requestedAt?: string; createdAt?: string; pickupAddress?: string; dropoffAddress?: string; reason?: string; purpose?: string };
 export type Me = { id: string; firstName: string; lastName: string; phone: string; email?: string; country?: "NG" | "US" | string };
-export type RideClass = { id: string; code: string; name: string; tagline: string; seatsMin: number; seatsMax: number; available: boolean };
+export type RideClass = { id: string; code: string; name: string; tagline: string; seatsMin: number; seatsMax: number; available: boolean; vehicleType?: string };
+/** Moto carries bike deliveries only, never passengers (pricing policy, 2 Dec 2026). Hidden until the API stops listing it (#381). */
+const passengerClasses = (cs: RideClass[]) => cs.filter((c) => c.code !== "moto" && c.vehicleType !== "motorcycle");
 export type Receipt = { reference?: string; lines?: { code: string; label: string; amount: number }[]; adjustments?: { label: string; amount: number }[]; totalPaid?: number; payment?: { method?: string; status?: string; display?: string; paidAt?: string }; driver?: { name?: string }; vehicle?: { make?: string; model?: string; plate?: string }; distance?: unknown; duration?: unknown };
 export type Place = { id: string; name: string; address: string; latitude: number; longitude: number };
 
@@ -118,7 +120,7 @@ export const groups = {
 };
 
 export const rides = {
-  classes: () => api<RideClass[] | { classes: RideClass[] }>("/ride-classes").then((d) => (Array.isArray(d) ? d : d.classes ?? [])),
+  classes: () => api<RideClass[] | { classes: RideClass[] }>("/ride-classes").then((d) => passengerClasses(Array.isArray(d) ? d : d.classes ?? [])),
   get: (id: string) => api<Record<string, unknown>>(`/rides/${id}`),
   receipt: (id: string) => api<Receipt>(`/rides/${id}/receipt`),
   estimate: (data: unknown) => api<Record<string, unknown>>("/rides/estimate", { method: "POST", body: body(data) }),

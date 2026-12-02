@@ -41,6 +41,8 @@ function DeliveryForm() {
 
   const declared = value ? Number(value) : undefined;
   const tiers = config.data?.tiers ?? [];
+  // Whichever careful-handling option the API offers (Fragile care under the new pricing, Premium Care until then).
+  const careTier = tiers.find((t) => /fragile|premium/i.test(t.value));
   const highValue = declared !== undefined && config.data?.highValueThreshold !== undefined && declared >= config.data.highValueThreshold;
 
   // A price for each tier for this route and package.
@@ -118,7 +120,7 @@ function DeliveryForm() {
               <Field label={`Value (${amountCurrency}, optional)`} hint="Helps us recommend the right option."><input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className={inputClass} /></Field>
             </div>
             {c.prohibitedNote && <p className="mt-4 flex items-start gap-2 text-xs text-muted"><Ban className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />{c.prohibitedNote}</p>}
-            {highValue && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">For items worth this much we recommend Premium Care for careful handling.</p>}
+            {highValue && careTier && <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">For items worth this much we recommend {careTier.label} for careful handling.</p>}
           </Panel>
           <Panel title="Recipient">
             <div className="grid gap-4 sm:grid-cols-2">

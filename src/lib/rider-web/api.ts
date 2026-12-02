@@ -11,6 +11,8 @@ export const riderProxy = "/api/rider/proxy";
 export type Me = { id: string; firstName: string; lastName: string; phone: string; email?: string; country?: string; verification?: { isVerified?: boolean; selfie?: { status?: string } }; onboarding?: { isComplete?: boolean } };
 export type Point = { latitude: number; longitude: number; address?: string; name?: string };
 export type RideClass = { id: string; code: string; name: string; tagline: string; seatsMin: number; seatsMax: number; available: boolean; vehicleType: string };
+/** Moto carries bike deliveries only, never passengers (pricing policy, 2 Dec 2026). Hidden from ride booking until the API stops listing it (#381). */
+export const passengerClasses = (cs: RideClass[]) => cs.filter((c) => c.code !== "moto" && c.vehicleType !== "motorcycle");
 export type Money = number | { amount: number; currency?: string } | null | undefined;
 export const amount = (m: Money): number | null => (m === null || m === undefined ? null : typeof m === "number" ? m : Number(m.amount));
 
@@ -70,7 +72,7 @@ export const auth = {
 export const rider = {
   state: () => api<MeState>("/me/state"),
   config: () => api<{ emergencyNumber?: string; currency?: { code: string } }>("/config"),
-  classes: () => api<unknown>("/ride-classes").then((d) => list<RideClass>(d, "classes", "rideClasses")),
+  classes: () => api<unknown>("/ride-classes").then((d) => passengerClasses(list<RideClass>(d, "classes", "rideClasses"))),
   rules: () => api<{ scheduleLeadMinutes: number; windowDays: number; maxStops: number; holdSeconds: number }>("/rides/booking-rules"),
   estimate: (data: unknown) => api<Estimate>("/rides/estimate", { method: "POST", body: body(data) }),
   book: (data: unknown) => api<Ride & { approvalRequired?: boolean }>("/rides", { method: "POST", idempotent: true, body: body(data) }),
@@ -127,7 +129,7 @@ async function publicCall<T>(path: string, init?: RequestInit) {
   return request<T>(`/api/public${path}`, init);
 }
 export const publicRider = {
-  classes: (at?: { latitude: number; longitude: number }) => publicCall<unknown>(`/public/ride-classes${at ? `?lat=${at.latitude}&lng=${at.longitude}` : ""}`).then((d) => list<RideClass>(d, "classes", "rideClasses", "items")),
+  classes: (at?: { latitude: number; longitude: number }) => publicCall<unknown>(`/public/ride-classes${at ? `?lat=${at.latitude}&lng=${at.longitude}` : ""}`).then((d) => passengerClasses(list<RideClass>(d, "classes", "rideClasses", "items"))),
   estimate: (data: unknown) => publicCall<Estimate>("/public/rides/estimate", { method: "POST", body: body(data) }),
 };
 
