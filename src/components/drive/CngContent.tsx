@@ -162,7 +162,7 @@ function Nigeria() {
       <FareSection id="keeping" title="Keeping your rate">
         <Prose>
           <p>
-            CNG cylinders must be re-tested regularly. We&apos;ll remind you {listNames(ngCng.reminderDays.map(String))} days
+            CNG cylinders must be re-tested regularly. We&apos;ll remind you {listNames(ngCng.reminderDays.map((d) => `${d} day${d === 1 ? "" : "s"}`))}
             before your cylinder test expires. Upload the new certificate before then to keep {cng}%.
           </p>
           <p>Your fee goes back to {standard}% from your next accepted trip if:</p>
