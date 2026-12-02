@@ -39,7 +39,7 @@ export function FaresContent() {
 
 /* ——— Building blocks ——— */
 
-function FareSection({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
+export function FareSection({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-b border-slate-100 py-10 last:border-b-0 sm:py-12">
       <h2 id={`${id}-title`} className="text-[1.6rem] leading-tight font-extrabold tracking-[-0.02em] sm:text-[1.9rem]">
@@ -51,12 +51,12 @@ function FareSection({ id, title, intro, children }: { id: string; title: string
   );
 }
 
-function Prose({ children }: { children: ReactNode }) {
+export function Prose({ children }: { children: ReactNode }) {
   return <div className="max-w-3xl space-y-3 text-[0.95rem] leading-relaxed [&_li+li]:mt-2 [&_strong]:font-bold [&_ul]:list-disc [&_ul]:space-y-0 [&_ul]:pl-5">{children}</div>;
 }
 
 /** Accessible table: visible caption, column headers with scope, first cell of each row as a row header. */
-function DataTable({ caption, head, rows, note, numeric = true }: { caption: string; head: string[]; rows: ReactNode[][]; note?: ReactNode; numeric?: boolean }) {
+export function DataTable({ caption, head, rows, note, numeric = true }: { caption: string; head: string[]; rows: ReactNode[][]; note?: ReactNode; numeric?: boolean }) {
   return (
     <div className="min-w-0 rounded-2xl border border-slate-200 bg-white">
       <div className="overflow-x-auto">
@@ -94,7 +94,7 @@ function DataTable({ caption, head, rows, note, numeric = true }: { caption: str
   );
 }
 
-function Callout({ children }: { children: ReactNode }) {
+export function Callout({ children }: { children: ReactNode }) {
   return <div className="max-w-3xl rounded-2xl bg-brand-50 p-5 text-[0.92rem] leading-relaxed">{children}</div>;
 }
 
@@ -379,6 +379,12 @@ function Nigeria() {
             <p>
               The driver app shows the full breakdown on every trip. We give at least {c.noticeDays} days&apos; notice before
               raising any fee.
+            </p>
+            <p>
+              <Link href="/drive/cng" className="font-semibold text-brand-700 underline underline-offset-2">
+                About the CNG programme
+              </Link>
+              : who qualifies for the {c.cng}% fee and how verification works.
             </p>
           </Prose>
         </div>

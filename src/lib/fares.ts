@@ -167,4 +167,23 @@ export const ngCommission = {
   example: { fare: 8200, boost: 500, fee: 984, driverKeeps: 7716 },
 };
 
+/**
+ * CNG programme, Nigeria (board #383 §7; driver-app flow #386 item 8). Rides only: deliveries stay at
+ * `ngCommission.deliveries`, Assist stays at `ngCommission.assistLaunchYear`. The rate itself is
+ * `ngCommission.cng`; the standard rate it replaces is `ngCommission.rides`.
+ */
+export const ngCng = {
+  /** Fuel types that can apply, as labelled in the driver app's fuel type picker. */
+  fuelTypes: ["CNG only", "Petrol + CNG (converted)"],
+  /** Target time for staff to check a submission. */
+  verifyHours: 48,
+  /** Reminders before the cylinder test expiry date. */
+  reminderDays: [30, 7, 1],
+  /** Worked example: the same trip fare at the standard rate and at the CNG rate (#383 §9). */
+  exampleFare: 8200,
+};
+
+/** Sanga's fee on a fare at a whole-percent rate, rounded to the kobo. */
+export const feeAt = (fare: number, ratePercent: number) => Math.round(fare * ratePercent) / 100;
+
 export const usCities = ["Houston", "Phoenix"];

@@ -134,10 +134,11 @@ export const helpArticles: HelpArticle[] = [
     title: "I have an earnings or withdrawal issue",
     summary: "Check your earnings, understand deductions and report missing money.",
     area: "drivers",
-    keywords: ["earnings", "payout", "missing", "driver", "withdraw", "withdrawal", "pay", "commission", "service fee"],
+    keywords: ["earnings", "payout", "missing", "driver", "withdraw", "withdrawal", "pay", "commission", "service fee", "cng", "gas"],
     popular: true,
     body: [
       { heading: "See what you earned", text: ["Earnings in the driver app shows each trip's fare, Sanga's fee, any Boost, Priority, tips and toll refunds, and your take-home. Cash trips show the cash you collected. In Nigeria, Sanga's fee is 12% on rides (10% for verified CNG cars, 0% on Assist in the launch year) and 15% on deliveries. There's no fee on Boost, Priority, tips, tolls or cancellation fees."], link: { label: "See how fares and fees work", href: "/fares#drivers" } },
+      { heading: "Driving a CNG car?", text: ["If your car runs on CNG (natural gas) and Sanga verifies it, Sanga's fee on your rides in Nigeria is 10% instead of 12%. You'll apply in the driver app with your conversion certificate and two photos. This is coming soon to the app."], link: { label: "About the CNG programme", href: "/drive/cng" } },
       { heading: "Withdraw your earnings", steps: ["Open Earnings and tap Withdraw.", "Enter the amount, up to what's available.", "Confirm with your withdrawal PIN. The money is sent to your payout account."] },
       { heading: "Money missing?", text: ["Withdrawals can take a little while to reach your bank. If it hasn't arrived, or a trip's earnings look wrong, open Support in the driver app and report it with the trip or withdrawal."] },
     ],

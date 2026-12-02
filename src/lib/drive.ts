@@ -79,7 +79,8 @@ export const driveFaqs: { q: string; a: string; link?: { label: string; href: st
   },
   {
     q: "What if fuel prices rise?",
-    a: "In Nigeria, Fuel Pulse moves the per-km rates a little when pump prices in your city change by 5% or more for a week, so fares follow fuel costs. Other running costs are yours to manage; use the calculator to try different fuel costs.",
+    a: "In Nigeria, Fuel Pulse moves the per-km rates a little when pump prices in your city change by 5% or more for a week, so fares follow fuel costs. If your car runs on CNG and Sanga verifies it, Sanga's fee on your rides is 10% instead of 12%. Other running costs are yours to manage; use the calculator to try different fuel costs.",
+    link: { label: "About the CNG programme", href: "/drive/cng" },
   },
   {
     q: "How do I report an incident?",
