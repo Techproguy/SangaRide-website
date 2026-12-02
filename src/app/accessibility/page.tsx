@@ -41,9 +41,12 @@ export default function AccessibilityPage() {
 
           <h2>Rides</h2>
           <p>
-            <Link href="/ride?service=assist">Sanga Assist</Link> is for riders who need a little extra help getting in,
-            out and on their way. Wheelchair-accessible vehicles can be requested where they are available. The app shows
-            what you can book where you are.
+            <Link href="/ride?service=assist">Sanga Assist</Link> is for older passengers and anyone who needs a little
+            extra help getting in, out and on their way. Drivers are trained and approved by Sanga, and vehicles are checked
+            for easy entry and room to store a folding wheelchair or walking aid. When you book, you can tell your driver what
+            help you need. Assist is not medical transport: drivers don&apos;t lift passengers or give medical care, and
+            trips where you stay seated in your wheelchair aren&apos;t offered yet. Assist is available only where Sanga has
+            switched it on, and the app shows what you can book where you are.
           </p>
 
           <h2>Tell us about a barrier</h2>

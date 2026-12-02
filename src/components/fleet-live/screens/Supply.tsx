@@ -6,7 +6,7 @@ import { useState } from "react";
 import { normalisePhone } from "@/components/app-ui/SignInForm";
 import { Badge, Button, Dialog, Empty, ErrorNote, Field, Loading, PageHeader, Panel, Table, inputClass, useLoad, useToast } from "@/components/app-ui/ui";
 import { date, dateTime, label } from "@/lib/business-portal/format";
-import { approved, fleetCan, fleets, type DriverStatus, type FleetDriver, type Vehicle, type VehicleDocument, type VehicleType } from "@/lib/fleet-live/api";
+import { approved, fleetCan, fleets, type AssistStatus, type DriverStatus, type FleetDriver, type Vehicle, type VehicleDocument, type VehicleType } from "@/lib/fleet-live/api";
 import { fleetHref } from "@/lib/fleet-live/routes";
 import { useFleet, useFleetPortal } from "../FleetProvider";
 import { useRoster } from "../useRoster";
@@ -140,6 +140,7 @@ function DriverDetail({ driverId }: { driverId: string }) {
             {driver.relationship?.leftAt && <><dt className="text-muted">Left</dt><dd>{dateTime(driver.relationship.leftAt, m)}{driver.relationship.reason ? ` · ${driver.relationship.reason}` : ""}</dd></>}
             <dt className="text-muted">Vehicle</dt><dd>{v ? `${v.plateNumber ?? ""} · ${[v.colour, v.make, v.model].filter(Boolean).join(" ")}` : "Not assigned"}</dd>
             <dt className="text-muted">Rating</dt><dd>{driver.rating ? driver.rating.toFixed(1) : "—"}</dd>
+            {driver.assist && <><dt className="text-muted">Sanga Assist</dt><dd><AssistLine a={driver.assist} m={m} /></dd></>}
             <dt className="text-muted">Can drive</dt><dd>{driver.eligibility?.eligible === false ? <>No{driver.eligibility.approvalStatus ? ` (Sanga approval: ${label(driver.eligibility.approvalStatus).toLowerCase()})` : ""}</> : "Yes"}</dd>
           </dl>
           {manage && current && (
@@ -221,6 +222,19 @@ export function Vehicles() {
       </Panel>
       <AddVehicle open={open} onClose={() => setOpen(false)} onDone={() => { list.reload(); roster.reload(); }} />
     </>
+  );
+}
+
+const assistText: Record<string, string> = { approved: "Approved", not_started: "Not approved", training: "In training", assessment: "Assessment", pending_review: "Under Sanga review", pending_inspection: "Waiting for inspection", suspended: "Suspended", revoked: "Revoked", expired: "Expired" };
+
+/** Read-only: only Sanga Operations or Compliance can approve, suspend or revoke Assist (board #328). */
+function AssistLine({ a, m }: { a: AssistStatus; m: "NG" | "US" }) {
+  const tone = a.status === "approved" ? "green" : a.status === "suspended" || a.status === "revoked" || a.status === "expired" ? "red" : "gray";
+  return (
+    <span className="flex flex-col gap-1">
+      <span><Badge tone={tone}>{assistText[a.status] ?? label(a.status)}</Badge>{a.status === "approved" && a.expiresAt ? <span className="ml-2 text-xs text-muted">until {date(a.expiresAt, m)}</span> : null}</span>
+      <span className="text-xs text-muted">Approved by Sanga only. Drivers and vehicles are approved separately.</span>
+    </span>
   );
 }
 
@@ -326,6 +340,7 @@ function VehicleDetail({ vehicleId }: { vehicleId: string }) {
             <dt className="text-muted">Colour</dt><dd>{vehicle.colour ?? "—"}</dd>
             <dt className="text-muted">Year</dt><dd>{vehicle.year ?? "—"}</dd>
             <dt className="text-muted">Can be assigned</dt><dd>{vehicle.eligible ? "Yes" : "No"}</dd>
+            {vehicle.assist && <><dt className="text-muted">Sanga Assist</dt><dd><AssistLine a={vehicle.assist} m={m} /></dd></>}
             <dt className="text-muted">Driver</dt><dd>{vehicle.assignedDriverId ? <a className="text-brand-700 hover:underline" href={fleetHref("drivers", { id: vehicle.assignedDriverId })}>{roster.driverName(vehicle.assignedDriverId)}</a> : "Not assigned"}</dd>
           </dl>
           <div className="mt-4"><Button small variant="ghost" href={fleetHref("assignments", { vehicleId })}>Assignment history</Button></div>

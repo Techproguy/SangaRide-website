@@ -285,7 +285,7 @@ const serviceRows = [
   {
     name: "Sanga Assist",
     image: "imgPngwingCom271",
-    desc: "Vehicle with extra help and accessibility",
+    desc: "Approved by Sanga only: driver training and a separate vehicle check",
   },
 ];
 function Services() {

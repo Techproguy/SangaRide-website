@@ -84,10 +84,10 @@ export const rides: Ride[] = [
     compare: { bestFor: "Fast, affordable", typicalUse: "City travel", groupSize: "1–2", luggage: "Light luggage", availability: "Where supported" },
   },
   {
-    id: "assist", name: "Sanga Assist", tagline: "Assistance-focused rides.", seats: "1–4", bags: "2 bags", feature: "Assistance", image: "/images/car-assist.webp",
-    description: "Rides for people who need a little extra help getting in, out and on their way.",
-    highlights: ["Extra help getting in, out and on your way", "Wheelchair-accessible vehicles, where available", "Drivers verified before their first trip", "Available where supported"],
-    compare: { bestFor: "Supported travel", typicalUse: "Assistance needs", groupSize: "1–4", luggage: "Mobility equipment (where supported)", availability: "Where supported" },
+    id: "assist", name: "Sanga Assist", tagline: "Extra help, from trained drivers.", seats: "1–4", bags: "2 bags", feature: "Assistance", image: "/images/car-assist-help.webp",
+    description: "For older passengers and anyone who needs a little extra help getting in, out and on their way. Not medical transport.",
+    highlights: ["Drivers trained and approved by Sanga for Assist", "Vehicles checked for easy entry and space for a folding wheelchair or walker", "Tell us what help you need when you book", "Available where Sanga has switched it on"],
+    compare: { bestFor: "Extra help", typicalUse: "Older passengers, reduced mobility", groupSize: "1–4", luggage: "Folding wheelchair or walking aid", availability: "Where switched on" },
   },
 ];
 

@@ -21,13 +21,16 @@ export type Settlement = { mode: "sanga_managed" | "fleet_managed"; commissionRa
 export type Overview = { activeDrivers: number; onlineNow: number; tripsToday: number; earningsToday?: number | null; alerts: number };
 export type VehicleType = "car" | "motorcycle" | "suv" | "minivan";
 export type VehicleDocument = { type: string; label?: string; required?: boolean; expiresAt?: string | null; uploaded?: boolean; state?: "ok" | "expiring" | "expired" | "missing" };
-export type Vehicle = { id: string; make: string; model: string; plateNumber: string; year?: number | null; colour?: string | null; status?: "active" | "retired"; vehicleType?: VehicleType; assignedDriverId?: string | null; documents?: { status?: "complete" | "incomplete"; blocking?: string[]; items?: VehicleDocument[] }; eligible?: boolean };
+/** Sanga Assist approval (board #328). Set by Sanga staff only; fleets can view it, never change it. */
+export type AssistStatus = { status: string; expiresAt?: string | null };
+export type Vehicle = { id: string; make: string; model: string; plateNumber: string; year?: number | null; colour?: string | null; status?: "active" | "retired"; vehicleType?: VehicleType; assignedDriverId?: string | null; documents?: { status?: "complete" | "incomplete"; blocking?: string[]; items?: VehicleDocument[] }; eligible?: boolean; assist?: AssistStatus | null };
 export type DriverStatus = "active" | "suspended" | "removed" | "left";
 export type FleetDriver = { driverId: string; name?: string | null; phone?: string | null; status?: DriverStatus; online?: boolean; rating?: number | null; vehicleId?: string | null; joinedAt?: string };
 export type FleetDriverDetail = FleetDriver & {
   relationship?: { status?: string; joinedAt?: string; leftAt?: string | null; reason?: string | null };
   assignedVehicle?: { id: string; make?: string; model?: string; year?: number | null; colour?: string | null; plateNumber?: string; status?: string } | null;
   eligibility?: { approvalStatus?: string | null; eligible?: boolean };
+  assist?: AssistStatus | null;
   split?: { driverPercent: number; fleetPercent: number; overrideActive?: boolean };
 };
 export type Invite = { id: string; phone: string; status: string; createdAt?: string; respondedAt?: string | null };
