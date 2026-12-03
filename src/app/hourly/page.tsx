@@ -6,7 +6,7 @@ import { hourly, listNames } from "@/lib/platform";
 
 export const metadata: Metadata = {
   title: "Hourly rides",
-  description: "Keep a Sanga Ride driver with you by the hour for errands, meetings and events. Book 2, 4, 6 or 8 hours, or your own length.",
+  description: "Keep a Sanga Ride driver with you by the hour for errands, meetings and events. Book from 2 to 12 hours.",
 };
 
 export default function HourlyPage() {
@@ -16,13 +16,13 @@ export default function HourlyPage() {
         eyebrow="Hourly"
         image="/images/journey-hourly.webp"
         title={<>Your driver, <span className="text-brand-400">for as long as you need.</span></>}
-        intro="Book a driver by the hour and make as many stops as the day needs. Choose a set block of time or your own length, and see the price before you confirm."
+        intro="Book a driver by the hour and make as many stops as the day needs. Choose anything from 2 to 12 hours, and see the price before you confirm."
       >
         <Link href="#durations" className={primaryButton}>See durations</Link>
         <Link href="/ride" className={secondaryButton}>Compare ride options</Link>
       </PageHero>
 
-      <Section id="durations" eyebrow="Durations" title="Pick a block of time." intro={`Or set your own length, from ${hourly.customRange}. Hourly is available with ${listNames(hourly.classes)}.`}>
+      <Section id="durations" eyebrow="Durations" title="Pick a block of time." intro={`Or choose any length from ${hourly.customRange}. Hourly is available with ${listNames(hourly.classes)}.`}>
         <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {hourly.presets.map((p) => (
             <li key={p.label} className="rounded-2xl border border-slate-200 p-6">

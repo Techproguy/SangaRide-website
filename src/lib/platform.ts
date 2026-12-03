@@ -136,7 +136,7 @@ export const hourly = {
     { label: "6 hours", detail: "Suitable for multiple stops" },
     { label: "8 hours", detail: "Full-day flexibility" },
   ],
-  customRange: "1 to 12 hours",
+  customRange: "2 to 12 hours",
   classes: ["Sanga Go", "Sanga Plus", "Sanga XL", "Sanga Lux"],
 };
 
