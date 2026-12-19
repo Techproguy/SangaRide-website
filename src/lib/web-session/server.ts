@@ -7,7 +7,7 @@
 
 import { cookies, headers } from "next/headers";
 
-export const API_BASE = (process.env.SANGA_API_BASE ?? "https://api-staging.sangaride.com").replace(/\/$/, "");
+export const API_BASE = (process.env.SANGA_API_BASE ?? "https://api.sangaride.com").replace(/\/$/, "");
 
 const ACCESS = "sr_at";
 const REFRESH = "sr_rt";

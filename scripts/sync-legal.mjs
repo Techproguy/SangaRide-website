@@ -1,8 +1,8 @@
 // Copies the legal documents the apps link to (served by the Sanga Ride API at /legal/{doc}) into
 // src/content/legal/, so the website shows the same text without depending on the API at runtime.
 //
-//   node scripts/sync-legal.mjs                       # from the staging API
-//   LEGAL_SOURCE=https://api.sangaride.com node scripts/sync-legal.mjs
+//   node scripts/sync-legal.mjs                       # from the production API
+//   LEGAL_SOURCE=<other host> node scripts/sync-legal.mjs
 //
 // Run it whenever the documents change (the apps' /config legal.termsVersion moves), then commit.
 // The cookies policy is the website's own and lives in src/app/legal/cookies, not here.
@@ -11,7 +11,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const source = process.env.LEGAL_SOURCE ?? "https://api-staging.sangaride.com";
+const source = process.env.LEGAL_SOURCE ?? "https://api.sangaride.com";
 const docs = ["terms", "privacy", "driver-agreement", "community-guidelines"];
 const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "content", "legal");
 
